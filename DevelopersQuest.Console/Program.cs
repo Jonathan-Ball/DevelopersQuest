@@ -1,1 +1,6 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using DevelopersQuest.Console;
+
+var game = new Game();
+game.Launch();
+
+
