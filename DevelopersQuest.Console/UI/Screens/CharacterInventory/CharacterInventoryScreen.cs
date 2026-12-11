@@ -17,6 +17,9 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
         private CalculatedCharacterStats _calculatedStats;
         private readonly NavigationController<DevelopersQuest.Core.Character.Attribute> _attributeNavigation;
         private readonly NavigationController<CombatStatType> _combatStatNavigation;
+
+        public event Action? BackRequested;
+
         //private readonly NavigationController<MainMenuItem> _inventoryNavigation;
 
         public CharacterInventoryScreen(Character character, CombatEngine combatEngine)
@@ -48,9 +51,11 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                 case ConsoleKey.LeftArrow:
                     MoveToPreviousPanel();
                     return;
-
                 case ConsoleKey.RightArrow:
                     MoveToNextPanel();
+                    return;
+                case ConsoleKey.Escape:
+                    BackRequested?.Invoke();
                     return;
             }
 

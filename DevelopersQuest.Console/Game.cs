@@ -24,7 +24,11 @@ namespace DevelopersQuest.Console
 
         public void Launch()
         {
-            ShowMainMenu();
+            var menu = new MainMenuScreen(() => Player);
+
+            menu.ItemSelected += HandleMainMenuSelection;
+
+            ScreenManager.Push(menu);
 
             ScreenManager.Run();
         }
@@ -72,55 +76,50 @@ namespace DevelopersQuest.Console
             var players = _playerRepository.LoadAll();
             var screen = new SelectCharacterScreen(players);
 
-            screen.BackRequested += ShowManageCharacters;
+            screen.BackRequested += ScreenManager.Pop;
             screen.ItemSelected += OnCharacterSelected;
 
-            ScreenManager.SetScreen(screen);
-        }
-        private void ShowMainMenu()
-        {
-            var screen = new MainMenuScreen(Player);
-
-            screen.ItemSelected += HandleMainMenuSelection;
-
-            ScreenManager.SetScreen(screen);
+            ScreenManager.Push(screen);
         }
         private void ShowManageCharacters()
         {
             var screen = new ManageCharacterScreen();
 
-            screen.BackRequested += ShowMainMenu;
+            screen.BackRequested += ScreenManager.Pop;
             screen.ItemSelected += HandleManageCharacterSelection;
 
-            ScreenManager.SetScreen(screen);
+            ScreenManager.Push(screen);
         }
         private void ShowCharacterCreation()
         {
             var screen = new CreateCharacterScreen();
 
-            screen.BackRequested += ShowManageCharacters;
+            screen.BackRequested += ScreenManager.Pop;
             screen.CharacterCreated += OnCharacterCreated;
 
-            ScreenManager.SetScreen(screen);
+            ScreenManager.Push(screen);
         }
         private void ShowInventory()
         {
             if (Player != null)
             {
                 var screen = new CharacterInventoryScreen(Player, _combatEngine);
-                ScreenManager.SetScreen(screen);
+
+                screen.BackRequested += ScreenManager.Pop;
+
+                ScreenManager.Push(screen);
             }
         }
         private void OnCharacterCreated(Player player)
         {
             _playerRepository.Save(player);
             Player = player;
-            ShowMainMenu();
+            ScreenManager.PopToRoot();
         }
         private void OnCharacterSelected(Player player)
         {
             Player = player;
-            ShowMainMenu();
+            ScreenManager.PopToRoot();
         }
         private void SetPlayer(Player player)
         {

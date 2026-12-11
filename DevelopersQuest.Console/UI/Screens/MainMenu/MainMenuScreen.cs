@@ -13,9 +13,11 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
     {
         private readonly Player? _player;
         private readonly NavigationController<MainMenuItem> _navigation;
+        private readonly Func<Player?> _getPlayer;
+
         public event Action<MainMenuItem>? ItemSelected;
 
-        public MainMenuScreen(Player? player)
+        public MainMenuScreen(Func<Player?> getPlayer)
         {
             var items = Enum.GetValues<MainMenuItem>()
                 .Select(item => new NavigationItem<MainMenuItem>(
@@ -24,7 +26,7 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
                 .ToList();
 
             _navigation = new NavigationController<MainMenuItem>(items);
-            _player = player;
+            _getPlayer = getPlayer;
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
@@ -90,7 +92,8 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
                 $"Selected: {_navigation.SelectedItem?.Value}",
                 ConsoleTheme.Accent);
 
-            var selectedPlayerText = _player != null ? $"Selected Player: {_player.Name}" : "No character selected";
+            var player = _getPlayer();
+            var selectedPlayerText = player != null ? $"Selected Player: {player.Name}" : "No character selected";
             screenRenderer.WriteAt(108, 23, selectedPlayerText, ConsoleTheme.Accent);
 
             // Footer
