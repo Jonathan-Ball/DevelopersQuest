@@ -2,6 +2,7 @@
 using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
 using DevelopersQuest.Console.UI.Rendering;
+using DevelopersQuest.Core.Character;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,10 +11,11 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
 {
     public class MainMenuScreen : Screen
     {
+        private readonly Player? _player;
         private readonly NavigationController<MainMenuItem> _navigation;
         public event Action<MainMenuItem>? ItemSelected;
 
-        public MainMenuScreen()
+        public MainMenuScreen(Player? player)
         {
             var items = Enum.GetValues<MainMenuItem>()
                 .Select(item => new NavigationItem<MainMenuItem>(
@@ -22,6 +24,7 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
                 .ToList();
 
             _navigation = new NavigationController<MainMenuItem>(items);
+            _player = player;
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
@@ -42,7 +45,6 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
 
         public override void Render(ConsoleRenderer screenRenderer)
         {
-
             // Header
             screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
 
@@ -87,6 +89,9 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
                 108, 19,
                 $"Selected: {_navigation.SelectedItem?.Value}",
                 ConsoleTheme.Accent);
+
+            var selectedPlayerText = _player != null ? $"Selected Player: {_player.Name}" : "No character selected";
+            screenRenderer.WriteAt(108, 23, selectedPlayerText, ConsoleTheme.Accent);
 
             // Footer
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");

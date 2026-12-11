@@ -17,10 +17,14 @@ namespace DevelopersQuest.Core.Character
         public int Level { get; private set; }
         [JsonInclude]
         public int Experience { get; private set; }
+        [JsonIgnore]
+        public double CarryCapacity => 30 + (BaseAttributes.Attributes[Attribute.Strength] * 2);
         [JsonInclude]
         public CharacterAttributes BaseAttributes { get; private set; }
         [JsonInclude]
         public Inventory Inventory { get; private set; }
+        [JsonInclude]
+        public Equipment Equipment { get; private set; }
 
         public Character()
         {

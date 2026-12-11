@@ -7,6 +7,7 @@ namespace DevelopersQuest.Console.UI.Core
 {
     public class ScreenManager
     {
+        private bool _isRunning;
         private Screen? _currentScreen;
         private readonly ConsoleRenderer _renderer = new();
 
@@ -21,7 +22,8 @@ namespace DevelopersQuest.Console.UI.Core
         {
             if (_currentScreen is null) throw new InvalidOperationException("No screen has been assigned.");
 
-            while (true)
+            _isRunning = true;
+            while (_isRunning)
             {
                 _renderer.BeginFrame();
                 _currentScreen.Render(_renderer);
@@ -30,6 +32,11 @@ namespace DevelopersQuest.Console.UI.Core
                 var key = System.Console.ReadKey(true);
                 _currentScreen.HandleInput(key);
             }
+        }
+
+        public void Quit()
+        {
+            _isRunning = false;
         }
     }
 }

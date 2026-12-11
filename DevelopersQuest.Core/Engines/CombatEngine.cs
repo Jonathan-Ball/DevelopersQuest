@@ -144,18 +144,18 @@ namespace DevelopersQuest.Core.Engines
             }
         };
 
-        public CombatStats CalculateStats(Character.Character character)
+        public CalculatedCharacterStats CalculateStats(Character.Character character)
         {
-            if (character is null) return new CombatStats();
+            var characterStatCalculation = new CalculatedCharacterStats();
+            if (character is null) return characterStatCalculation;
 
             // Apply equipment modifiers. should be getting this from equiped items in the invesntory but we test for now
+            // TODO: implement equiped items that manipulate
+            //var equipment = character.Equipment;
             var equipment = TestItems;
 
             var calculatedAttributes = CalculateAttributeStatModifiers(character, equipment);
             var calculatedCombatStats = CalculateCombatStatModifiers(character, equipment);
-            // TODO: better health calculation, maybe constitution should be a multiplier to max health instead of a flat value / maybe not
-            // TODO: better  calculationfull stop
-            // TODO: implement equiped items that manipulate
 
             var wisdom = calculatedAttributes[Character.Attribute.Wisdom];
             var charisma = calculatedAttributes[Character.Attribute.Charisma];
@@ -164,13 +164,15 @@ namespace DevelopersQuest.Core.Engines
             var constitution = calculatedAttributes[Character.Attribute.Constitution];
             var intelligence = calculatedAttributes[Character.Attribute.Intelligence];
 
+            // TODO: better  calculationfull stop - better but review
             var health = CalculateHealth(constitution, calculatedCombatStats);
             var attackDamage = CalculateAttackDamage(strength, calculatedCombatStats);
             var abilityPower = CalculateAbilityPower(intelligence, calculatedCombatStats);
             var armor = CalculateArmor(calculatedCombatStats);
             var magicResist = CalculateMagicResistance(calculatedCombatStats);
 
-            return new CombatStats()
+            characterStatCalculation.Attributes = calculatedAttributes;
+            characterStatCalculation.CombatStats = new CombatStats()
             {
                 MaxHealth = health,
                 AttackDamage = attackDamage,
@@ -178,6 +180,8 @@ namespace DevelopersQuest.Core.Engines
                 Armor = armor,
                 MagicResistance = magicResist
             };
+
+            return characterStatCalculation;
         }
 
         private double CalculateMagicResistance(Dictionary<CombatStatTargetType, double> calculatedCombatStats)

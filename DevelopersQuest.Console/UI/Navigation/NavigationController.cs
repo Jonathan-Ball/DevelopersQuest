@@ -6,8 +6,7 @@ public class NavigationController<T>
 
     public int SelectedIndex { get; private set; }
 
-    public NavigationItem<T>? SelectedItem =>
-        _items.Count == 0 ? null : _items[SelectedIndex];
+    public NavigationItem<T>? SelectedItem => _items.Count == 0 ? null : _items[SelectedIndex];
 
     public IReadOnlyList<NavigationItem<T>> Items => _items;
 

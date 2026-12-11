@@ -10,6 +10,7 @@ namespace DevelopersQuest.Core.Interfaces
     {
         void Save(Player player);
         Player? Load(Guid playerId);
+        List<Player> LoadAll();
         bool Delete(Guid playerId);
     }
 }

@@ -1,94 +1,96 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Screens.CharacterCreation;
+using DevelopersQuest.Console.UI.Screens.Inventory;
 using DevelopersQuest.Console.UI.Screens.MainMenu;
+using DevelopersQuest.Console.UI.Screens.ManageCharacterScreen;
 using DevelopersQuest.Core.Character;
+using DevelopersQuest.Core.Engines;
+using DevelopersQuest.Core.Interfaces;
 
 namespace DevelopersQuest.Console
 {
     public class Game
     {
+        private readonly IPlayerRepository _playerRepository;
+        private readonly CombatEngine _combatEngine;
         public Player? Player { get; set; }
         public ScreenManager ScreenManager { get; set; } = new ScreenManager();
 
-        public Game()
+        public Game(IPlayerRepository playerRepository)
         {
-
+            _playerRepository = playerRepository;
+            _combatEngine = new CombatEngine();
         }
 
         public void Launch()
         {
-            SetConsoleDimensions();
-
             ShowMainMenu();
 
             ScreenManager.Run();
-            //while (true)
-            //{
-            //    var input = MenuMaster.MainMenu.Run();
-
-            //    switch (input)
-            //    {
-            //        case MainMenuItem.PlayGame:
-            //            if (Player is null)
-            //            {
-            //                System.Console.WriteLine("Please load a player");
-            //                continue;
-            //            }
-            //            Play();
-            //            break;
-            //        case MainMenuItem.CreateCharacter:
-            //            var newPlayer = MenuMaster.CharacterCreationMenu.Run();
-            //            if (newPlayer is not null) SetPlayer(newPlayer);
-            //            break;
-            //        case MainMenuItem.LoadCharacter:
-            //            var loadedPlayer = MenuMaster.LoadCharacterMenu.Run();
-            //            if (loadedPlayer is not null) SetPlayer(loadedPlayer);
-            //            break;
-            //        case MainMenuItem.CharacterInventory:
-            //            if (Player is null) continue;
-            //            var stats = EngineMaster.CombatEngine.CalculateStats(Player);
-
-            //            //ScreenManager.SetScreen(new CharacterInventoryScreen(Player, stats));
-            //            MenuMaster.CharacterInventoryMenu.Run(Player, stats);
-            //            break;
-            //        case MainMenuItem.Quit:
-            //            System.Console.WriteLine("Quitting the game. Goodbye!");
-            //            return;
-            //        default:
-            //            System.Console.WriteLine("Invalid option. Please try again.");
-            //            break;
-            //    }
-            //}
         }
         private void HandleMainMenuSelection(MainMenuItem selectedItem)
         {
             switch (selectedItem)
             {
                 case MainMenuItem.PlayGame:
-                    System.Console.WriteLine("Starting game...");
                     break;
-                case MainMenuItem.CreateCharacter:
-                    ShowCharacterCreation();
-                    System.Console.WriteLine("Creating character...");
-                    break;
-                case MainMenuItem.LoadCharacter:
-                    System.Console.WriteLine("Loading character...");
+                case MainMenuItem.Characters:
+                    ShowManageCharacters();
                     break;
                 case MainMenuItem.CharacterInventory:
-                    System.Console.WriteLine("Opening inventory...");
+                    ShowInventory();
                     break;
                 case MainMenuItem.Quit:
-                    System.Console.WriteLine("Quitting game...");
+                    Quit();
                     break;
                 default:
                     break;
             }
         }
+        private void Quit()
+        {
+            ScreenManager.Quit();
+        }
+
+        private void HandleManageCharacterSelection(ManageCharacterItem selectedItem)
+        {
+            switch (selectedItem)
+            {
+                case ManageCharacterItem.CreateCharacter:
+                    ShowCharacterCreation();
+                    break;
+                case ManageCharacterItem.LoadCharacter:
+                    ShowSelectCharacter();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        private void ShowSelectCharacter()
+        {
+            var players = _playerRepository.LoadAll();
+            var screen = new SelectCharacterScreen(players);
+
+            screen.BackRequested += ShowManageCharacters;
+            screen.ItemSelected += OnCharacterSelected;
+
+            ScreenManager.SetScreen(screen);
+        }
         private void ShowMainMenu()
         {
-            var screen = new MainMenuScreen();
+            var screen = new MainMenuScreen(Player);
 
             screen.ItemSelected += HandleMainMenuSelection;
+
+            ScreenManager.SetScreen(screen);
+        }
+        private void ShowManageCharacters()
+        {
+            var screen = new ManageCharacterScreen();
+
+            screen.BackRequested += ShowMainMenu;
+            screen.ItemSelected += HandleManageCharacterSelection;
 
             ScreenManager.SetScreen(screen);
         }
@@ -96,14 +98,29 @@ namespace DevelopersQuest.Console
         {
             var screen = new CreateCharacterScreen();
 
-            screen.BackRequested += ShowMainMenu;
+            screen.BackRequested += ShowManageCharacters;
+            screen.CharacterCreated += OnCharacterCreated;
 
             ScreenManager.SetScreen(screen);
         }
-        private static void SetConsoleDimensions()
+        private void ShowInventory()
         {
-            System.Console.WindowWidth = 160;
-            System.Console.WindowHeight = 45;
+            if (Player != null)
+            {
+                var screen = new CharacterInventoryScreen(Player, _combatEngine);
+                ScreenManager.SetScreen(screen);
+            }
+        }
+        private void OnCharacterCreated(Player player)
+        {
+            _playerRepository.Save(player);
+            Player = player;
+            ShowMainMenu();
+        }
+        private void OnCharacterSelected(Player player)
+        {
+            Player = player;
+            ShowMainMenu();
         }
         private void SetPlayer(Player player)
         {

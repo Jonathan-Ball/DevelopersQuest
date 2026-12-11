@@ -170,7 +170,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
             }
 
             bool confirmSelected = _focus == CharacterCreationFocus.Confirm;
-            screenRenderer.WriteAt(7, 33, $"{(confirmSelected ? " > " : "   ")}Confirm", _creator.CanConfirm() ? ConsoleTheme.Success : ConsoleTheme.Secondary);
+            screenRenderer.WriteAt(7, 33, $"{(confirmSelected ? " > " : "   ")}Confirm", _creator.CanComplete() ? ConsoleTheme.Success : ConsoleTheme.Secondary);
 
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
 
@@ -228,9 +228,9 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
         }
         private void ConfirmCharacter()
         {
-            if (!_creator.CanConfirm()) return;
+            if (!_creator.CanComplete()) return;
 
-            var player = _creator.Save();
+            var player = _creator.Complete();
 
             player.SetName(_characterName.Trim());
 

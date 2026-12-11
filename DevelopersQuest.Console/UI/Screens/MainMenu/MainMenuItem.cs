@@ -9,10 +9,8 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
     {
         [Description("Start a New Adventure")]
         PlayGame,
-        [Description("Create a Character")]
-        CreateCharacter,
-        [Description("Load a Character")]
-        LoadCharacter,
+        [Description("Characters")]
+        Characters,
         [Description("TEST - Stat Checker")]
         CharacterInventory,
         [Description("Quit")]

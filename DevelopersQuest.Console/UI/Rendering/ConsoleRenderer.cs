@@ -56,39 +56,27 @@ public class ConsoleRenderer
         int y,
         int width,
         int height,
-        string title)
+        string title,
+        bool isSelected = false)
     {
         if (width < 3 || height < 3)
             throw new ArgumentOutOfRangeException(nameof(width));
 
-        if (x < 0 || y < 0 ||
-            x + width > ConsoleLayout.Width ||
-            y + height > ConsoleLayout.Height)
-        {
+        if (x < 0 || y < 0 || x + width > ConsoleLayout.Width || y + height > ConsoleLayout.Height)
             throw new ArgumentOutOfRangeException(nameof(width));
-        }
 
-        WriteAt(x, y,
-            "┌" + new string('─', width - 2) + "┐",
-            ConsoleTheme.Border);
+        var borderColor = isSelected ? ConsoleTheme.SelectedBorder : ConsoleTheme.Border;
 
-        WriteAt(x, y + height - 1,
-            "└" + new string('─', width - 2) + "┘",
-            ConsoleTheme.Border);
+        WriteAt(x, y, "┌" + new string('─', width - 2) + "┐", borderColor);
+        WriteAt(x, y + height - 1, "└" + new string('─', width - 2) + "┘", borderColor);
 
         for (int row = y + 1; row < y + height - 1; row++)
         {
-            WriteAt(x, row, "│", ConsoleTheme.Border);
-            WriteAt(x + width - 1, row, "│", ConsoleTheme.Border);
+            WriteAt(x, row, "│", borderColor);
+            WriteAt(x + width - 1, row, "│", borderColor);
         }
 
         if (!string.IsNullOrWhiteSpace(title))
-        {
-            WriteAt(
-                x + 2,
-                y,
-                $" {title.ToUpperInvariant()} ",
-                ConsoleTheme.Heading);
-        }
+            WriteAt(x + 2, y, $" {title.ToUpperInvariant()} ", ConsoleTheme.Heading);
     }
 }
