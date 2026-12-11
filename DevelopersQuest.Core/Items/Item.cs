@@ -8,20 +8,7 @@
         public int Value { get; set; }
         public double Weight { get; set; }
         public Rarity Rarity { get; set; }
-    }
-
-    public enum Rarity
-    {
-        Common,
-        Uncommon,
-        Rare,
-        Epic,
-        Legendary
-    }
-
-    public abstract class EquipmentItem : Item
-    {
-        public List<CombatStatModifier> CombatStatModifiers { get; init; } = new List<CombatStatModifier>();
-        public List<AttributeModifier> AttributeModifiers { get; init; } = new List<AttributeModifier>();
+        public bool IsStackable { get; protected set; }
+        public int MaxStackSize { get; protected set; } = 1;
     }
 }

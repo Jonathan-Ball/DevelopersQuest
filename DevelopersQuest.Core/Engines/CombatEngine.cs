@@ -1,4 +1,5 @@
 ﻿
+using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Items;
 using DevelopersQuest.Core.Stats;
 
@@ -153,6 +154,8 @@ namespace DevelopersQuest.Core.Engines
             // TODO: implement equiped items that manipulate
             //var equipment = character.Equipment;
             var equipment = TestItems;
+
+            TestItems.ForEach(i =>  character.Inventory.AddItem(i, 1));
 
             var calculatedAttributes = CalculateAttributeStatModifiers(character, equipment);
             var calculatedCombatStats = CalculateCombatStatModifiers(character, equipment);

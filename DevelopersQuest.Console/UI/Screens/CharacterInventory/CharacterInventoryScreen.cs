@@ -205,7 +205,19 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
 
         private void RenderFooter(ConsoleRenderer screenRenderer)
         {
-            
+            screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
+
+            screenRenderer.WriteAt(
+                7, 41, "[UP/DOWN] Navigate Panel Items",
+                ConsoleTheme.Accent);
+
+            screenRenderer.WriteAt(
+                40, 41, "[LEFT/RIGHT] Select Panel",
+                ConsoleTheme.Accent);
+
+            screenRenderer.WriteAt(
+                73, 41, "[ESC] Return to Main menu",
+                ConsoleTheme.Accent);
         }
     }
 }

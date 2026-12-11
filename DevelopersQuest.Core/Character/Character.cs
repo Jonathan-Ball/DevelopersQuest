@@ -22,9 +22,9 @@ namespace DevelopersQuest.Core.Character
         [JsonInclude]
         public CharacterAttributes BaseAttributes { get; private set; }
         [JsonInclude]
-        public Inventory Inventory { get; private set; }
+        public Inventory Inventory { get; private set; } = new();
         [JsonInclude]
-        public Equipment Equipment { get; private set; }
+        public Equipment Equipment { get; private set; } = new();
 
         public Character()
         {
@@ -40,16 +40,6 @@ namespace DevelopersQuest.Core.Character
         public void SetName(string name)
         {
             Name = name;
-        }
-
-        public void TakeDamage(int damage)
-        {
-            CurrentHealth = Math.Max(0, CurrentHealth - damage);
-        }
-
-        public void Heal(int amount, int maxHealth)
-        {
-            CurrentHealth = Math.Min(maxHealth, CurrentHealth + amount);
         }
     }
 }
