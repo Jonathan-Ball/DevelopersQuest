@@ -38,7 +38,7 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
                 ConsoleTheme.Heading);
 
             // Main menu
-            screenRenderer.DrawPanel(2, 8, 100, 30, "Main Menu");
+            screenRenderer.DrawPanel(2, 8, 100, 30, "Manage Characters");
 
             for (int i = 0; i < _navigation.Items.Count; i++)
             {

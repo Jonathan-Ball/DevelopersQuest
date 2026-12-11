@@ -1,4 +1,4 @@
-﻿using DevelopersQuest.Core.Items;
+﻿using DevelopersQuest.Core.Items.Equipment;
 
 namespace DevelopersQuest.Core.Character
 {

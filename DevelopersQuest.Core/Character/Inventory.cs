@@ -4,22 +4,28 @@ namespace DevelopersQuest.Core.Character
 {
     public class Inventory
     {
-        public List<Item> Items { get; private set; } = new();
+        public List<InventoryItem> Items { get; private set; } = new();
 
-        public bool AddItem(Item item , int qty)
+        public bool AddItem(Item item , int quantity)
         {
-            if (item == null) return false;
+            if (item == null || quantity <= 0) return false;
 
-            Items.Add(item);
+            Items.Add(new InventoryItem(item, quantity));
             return true;
         }
 
-        public bool RemoveItem(Item item, int qty)
+        public bool RemoveItem(InventoryItem item, int quantity)
         {
-            return Items.Remove(item);
+            if (item == null || quantity <= 0 || !Items.Contains(item) || item.Quantity < quantity) return false;
+
+            item.RemoveQuantity(quantity);
+
+            if (item.Quantity == 0) Items.Remove(item);
+
+            return true;
         }
 
-        public bool ContainsItem(Item item)
+        public bool ContainsItem(InventoryItem item)
         {
             return Items.Contains(item);
         }

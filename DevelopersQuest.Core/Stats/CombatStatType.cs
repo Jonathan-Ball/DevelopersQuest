@@ -12,7 +12,7 @@ namespace DevelopersQuest.Core.Stats
         [Description("Attack Damage")]
         AttackDamage,
         [Description("Ability Power")]
-        AbilityPower,
+        MagicDamage,
         [Description("Armor")]
         Armor,
         [Description("Magic Resistance")]

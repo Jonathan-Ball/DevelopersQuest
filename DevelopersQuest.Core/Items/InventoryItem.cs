@@ -13,11 +13,13 @@
 
         public void AddQuantity(int quantity)
         {
+            if (quantity <= 0) return;
             Quantity += quantity;
         }
 
         public void RemoveQuantity(int quantity)
         {
+            if (quantity <= 0 || quantity > Quantity) return;
             Quantity -= quantity;
         }
     }

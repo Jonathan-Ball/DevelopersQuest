@@ -1,6 +1,7 @@
 ﻿
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Items;
+using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 
 namespace DevelopersQuest.Core.Engines
@@ -70,39 +71,14 @@ namespace DevelopersQuest.Core.Engines
                 Rarity = Rarity.Rare,
                 CombatStatModifiers = new List<CombatStatModifier>
                 {
-                    new CombatStatModifier
-                    {
-                        Target = CombatStatTargetType.Armor,
-                        ModifierType = ModifierType.Flat,
-                        ModifierValue = 18
-                    },
-                    new CombatStatModifier
-                    {
-                        Target = CombatStatTargetType.MaxHealth,
-                        ModifierType = ModifierType.Percentage,
-                        ModifierValue = 5
-                    },
+                    new CombatStatModifier(CombatStatTargetType.Armor, 18, ModifierType.Flat),
+                    new CombatStatModifier(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage)
                 },
                 AttributeModifiers = new List<AttributeModifier>
                 {
-                    new AttributeModifier
-                    {
-                        Target = Character.Attribute.Intelligence,
-                        ModifierType = ModifierType.Flat,
-                        ModifierValue = 10
-                    },
-                    new AttributeModifier
-                    {
-                        Target = Character.Attribute.Constitution,
-                        ModifierType = ModifierType.Percentage,
-                        ModifierValue = 10
-                    },
-                    new AttributeModifier
-                    {
-                        Target = Character.Attribute.Intelligence,
-                        ModifierType = ModifierType.Percentage,
-                        ModifierValue = 10
-                    },
+                    new AttributeModifier(Character.Attribute.Intelligence, 10, ModifierType.Flat),
+                    new AttributeModifier(Character.Attribute.Constitution, 10, ModifierType.Percentage),
+                    new AttributeModifier(Character.Attribute.Intelligence, 10, ModifierType.Percentage),
                 }
             },
             new Armor
@@ -114,33 +90,13 @@ namespace DevelopersQuest.Core.Engines
                 Rarity = Rarity.Rare,
                 CombatStatModifiers = new List<CombatStatModifier>
                 {
-                    new CombatStatModifier
-                    {
-                        Target = CombatStatTargetType.Armor,
-                        ModifierType = ModifierType.Flat,
-                        ModifierValue = 18
-                    },
-                    new CombatStatModifier
-                    {
-                        Target = CombatStatTargetType.MaxHealth,
-                        ModifierType = ModifierType.Percentage,
-                        ModifierValue = 5
-                    },
+                    new CombatStatModifier(CombatStatTargetType.Armor, 18, ModifierType.Flat),
+                    new CombatStatModifier(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage)
                 },
                 AttributeModifiers = new List<AttributeModifier>
                 {
-                    new AttributeModifier
-                    {
-                        Target = Character.Attribute.Intelligence,
-                        ModifierType = ModifierType.Flat,
-                        ModifierValue = 10
-                    },
-                    new AttributeModifier
-                    {
-                        Target = Character.Attribute.Constitution,
-                        ModifierType = ModifierType.Percentage,
-                        ModifierValue = 10
-                    },
+                    new AttributeModifier(Character.Attribute.Intelligence, 10, ModifierType.Flat),
+                    new AttributeModifier(Character.Attribute.Constitution, 10, ModifierType.Percentage),
                 }
             }
         };
@@ -155,8 +111,6 @@ namespace DevelopersQuest.Core.Engines
             //var equipment = character.Equipment;
             var equipment = TestItems;
 
-            TestItems.ForEach(i =>  character.Inventory.AddItem(i, 1));
-
             var calculatedAttributes = CalculateAttributeStatModifiers(character, equipment);
             var calculatedCombatStats = CalculateCombatStatModifiers(character, equipment);
 
@@ -170,7 +124,7 @@ namespace DevelopersQuest.Core.Engines
             // TODO: better  calculationfull stop - better but review
             var health = CalculateHealth(constitution, calculatedCombatStats);
             var attackDamage = CalculateAttackDamage(strength, calculatedCombatStats);
-            var abilityPower = CalculateAbilityPower(intelligence, calculatedCombatStats);
+            var magicDamage = CalculateMagicDamage(intelligence, calculatedCombatStats);
             var armor = CalculateArmor(calculatedCombatStats);
             var magicResist = CalculateMagicResistance(calculatedCombatStats);
 
@@ -179,7 +133,7 @@ namespace DevelopersQuest.Core.Engines
             {
                 MaxHealth = health,
                 AttackDamage = attackDamage,
-                AbilityPower = abilityPower,
+                MagicDamage = magicDamage,
                 Armor = armor,
                 MagicResistance = magicResist
             };
@@ -197,13 +151,13 @@ namespace DevelopersQuest.Core.Engines
             return Math.Round(0 + calculatedCombatStats[CombatStatTargetType.Armor]);
         }
 
-        private double CalculateAbilityPower(double intelligence, Dictionary<CombatStatTargetType, double> calculatedCombatStats)
+        private double CalculateMagicDamage(double intelligence, Dictionary<CombatStatTargetType, double> calculatedCombatStats)
         {
             const double intelligenceModifier = 2.25;
 
             var apPerIntelligence = intelligence * intelligenceModifier;
 
-            return Math.Round(apPerIntelligence + calculatedCombatStats[CombatStatTargetType.AbilityPower]);
+            return Math.Round(apPerIntelligence + calculatedCombatStats[CombatStatTargetType.MagicDamage]);
         }
 
         private double CalculateAttackDamage(double strength, Dictionary<CombatStatTargetType, double> calculatedCombatStats)

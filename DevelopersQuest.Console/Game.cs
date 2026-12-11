@@ -24,13 +24,21 @@ namespace DevelopersQuest.Console
 
         public void Launch()
         {
-            var menu = new MainMenuScreen(() => Player);
+            try
+            {
+                var menu = new MainMenuScreen(() => Player);
 
-            menu.ItemSelected += HandleMainMenuSelection;
+                menu.ItemSelected += HandleMainMenuSelection;
 
-            ScreenManager.Push(menu);
+                ScreenManager.Push(menu);
 
-            ScreenManager.Run();
+                ScreenManager.Run();
+            }
+            catch (Exception ex)
+            {
+                System.Console.WriteLine(ex);
+                throw;
+            }
         }
         private void HandleMainMenuSelection(MainMenuItem selectedItem)
         {

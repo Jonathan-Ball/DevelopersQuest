@@ -5,7 +5,7 @@
         // Primary colours
         public const ConsoleColor Primary = ConsoleColor.DarkYellow;
         public const ConsoleColor Heading = ConsoleColor.Yellow;
-        public const ConsoleColor Accent = ConsoleColor.Magenta;
+        public const ConsoleColor Accent = ConsoleColor.DarkYellow;
 
         // Text
         public const ConsoleColor Normal = ConsoleColor.Gray;

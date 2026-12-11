@@ -5,6 +5,9 @@ using DevelopersQuest.Console.UI.Rendering;
 using DevelopersQuest.Console.UI.Screens.CharacterInventory;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
+using DevelopersQuest.Core.Items;
+using DevelopersQuest.Core.Items.Consumables;
+using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 
 namespace DevelopersQuest.Console.UI.Screens.Inventory
@@ -15,8 +18,11 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
         private readonly Character _character;
         private readonly CombatEngine _combatEngine;
         private CalculatedCharacterStats _calculatedStats;
+        private bool _isInventoryFocused;
         private readonly NavigationController<DevelopersQuest.Core.Character.Attribute> _attributeNavigation;
         private readonly NavigationController<CombatStatType> _combatStatNavigation;
+        private readonly NavigationController<InventoryItem> _inventoryNavigation;
+        private InventoryFocus _selectedInventoryFocus = InventoryFocus.Equipped;
 
         public event Action? BackRequested;
 
@@ -29,9 +35,19 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
             _calculatedStats = _combatEngine.CalculateStats(_character);
             var attributeItems = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>().Select(item => new NavigationItem<DevelopersQuest.Core.Character.Attribute>( item, item.GetDescription())).ToList();
             var combatStatItems = Enum.GetValues<CombatStatType>().Select(item => new NavigationItem<CombatStatType>(item, item.GetDescription())).ToList();
+            _character.Inventory.AddItem(new HealthPotion { Id = Guid.NewGuid(), Name = "Health Potion", HealthRestored = 50 }, 3);
+            _character.Inventory.AddItem(
+                new Weapon 
+                { Id = Guid.NewGuid(), 
+                    Name = "Sword", 
+                    EquipmentType = EquipmentType.Weapon, 
+                    CombatStatModifiers = new List<CombatStatModifier>{new CombatStatModifier(CombatStatTargetType.AttackDamage, 10, ModifierType.Flat) } }, 1);
+            //var equipmentItems = Enum.GetValues<EquipmentItem>().Select(item => new NavigationItem<EquipmentItem>(item, item.GetDescription())).ToList();
+            var inventoryItems = _character.Inventory.Items.Select(item => new NavigationItem<InventoryItem>(item, item.Item.Name)).ToList();
             _attributeNavigation = new NavigationController<DevelopersQuest.Core.Character.Attribute>(attributeItems);
             _combatStatNavigation = new NavigationController<CombatStatType>(combatStatItems);
-            //_inventoryNavigation = new NavigationController<DevelopersQuest.Core.Character.Attribute>(attributeItems);
+            //_equipmentNavigation = new NavigationController<EquipmentItem>(attributeItems);
+            _inventoryNavigation = new NavigationController<InventoryItem>(inventoryItems);
         }
         private void MoveToPreviousPanel()
         {
@@ -46,6 +62,12 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
         }
         public override void HandleInput(ConsoleKeyInfo key)
         {
+
+            if (_selectedPanel == InventoryPanel.Inventory && _isInventoryFocused)
+            {
+                HandleInventoryInput(key.Key);
+                return;
+            }
             switch (key.Key)
             {
                 case ConsoleKey.LeftArrow:
@@ -56,6 +78,9 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                     return;
                 case ConsoleKey.Escape:
                     BackRequested?.Invoke();
+                    return;
+                case ConsoleKey.Enter:
+                    if (_selectedPanel == InventoryPanel.Inventory) _isInventoryFocused = true;
                     return;
             }
 
@@ -68,11 +93,35 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                     HandleCombatStatInput(key.Key);
                     break;
                 case InventoryPanel.Inventory:
+                    HandleInventoryInput(key.Key);
                     break;
                 default:
                     break;
             }
         }
+
+        private void HandleInventoryInput(ConsoleKey key)
+        {
+            switch (key)
+            {
+                case ConsoleKey.Escape:
+                    _isInventoryFocused = false;
+                    break;
+                case ConsoleKey.LeftArrow:
+                    _selectedInventoryFocus = InventoryFocus.Equipped;
+                    break;
+                case ConsoleKey.RightArrow:
+                    _selectedInventoryFocus = InventoryFocus.Inventory;
+                    break;
+                case ConsoleKey.UpArrow:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveUp();
+                    break;
+                case ConsoleKey.DownArrow:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveDown();
+                    break;
+            }
+        }
+
         private void HandleAttributeInput(ConsoleKey key)
         {
             switch (key)
@@ -162,7 +211,7 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
             {
                 [CombatStatType.MaxHealth] = _calculatedStats.CombatStats.MaxHealth,
                 [CombatStatType.AttackDamage] = _calculatedStats.CombatStats.AttackDamage,
-                [CombatStatType.AbilityPower] = _calculatedStats.CombatStats.AbilityPower,
+                [CombatStatType.MagicDamage] = _calculatedStats.CombatStats.MagicDamage,
                 [CombatStatType.Armor] = _calculatedStats.CombatStats.Armor,
                 [CombatStatType.MagicResistance] = _calculatedStats.CombatStats.MagicResistance
             };
@@ -196,28 +245,58 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
         {
             screenRenderer.DrawPanel(82, 8, 76, 30, "Inventory", _selectedPanel == InventoryPanel.Inventory);
 
-            screenRenderer.WriteAt(86, 11, "EQUIPPED", ConsoleTheme.Heading);
+            screenRenderer.WriteAt(86, 11, "EQUIPPED", _selectedInventoryFocus == InventoryFocus.Equipped && _isInventoryFocused ? ConsoleTheme.Heading : ConsoleTheme.Highlight);
             screenRenderer.WriteAt(86, 12, "------------------------------", ConsoleTheme.Normal);
 
-            screenRenderer.WriteAt(122, 11, "INVENTORY", ConsoleTheme.Heading);
+
+
+
+            screenRenderer.WriteAt(122, 11, "INVENTORY", _selectedInventoryFocus == InventoryFocus.Inventory && _isInventoryFocused ? ConsoleTheme.Heading : ConsoleTheme.Highlight);
             screenRenderer.WriteAt(122, 12, "------------------------------", ConsoleTheme.Normal);
+
+            var selectedItem = _inventoryNavigation.SelectedItem?.Value;
+
+            int index = 0;
+
+            foreach (var item in _inventoryNavigation.Items)
+            {
+                var isSelected = _isInventoryFocused && _selectedInventoryFocus == InventoryFocus.Inventory && selectedItem == item.Value;
+
+                var color = isSelected ? ConsoleTheme.Highlight : ConsoleTheme.Normal;
+
+                screenRenderer.WriteAt(122, 13 + index, $"{item.Label,-16} x{item.Value.Quantity}", color);
+
+                index++;
+            }
         }
 
         private void RenderFooter(ConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
 
-            screenRenderer.WriteAt(
-                7, 41, "[UP/DOWN] Navigate Panel Items",
-                ConsoleTheme.Accent);
+            if (_selectedPanel == InventoryPanel.Inventory)
+            {
+                if (!_isInventoryFocused)
+                {
+                    screenRenderer.WriteAt(7, 41, "[ENTER] Enter Inventory", ConsoleTheme.Accent);
+                }
+                else if (_inventoryNavigation.SelectedItem != null)
+                {
+                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", ConsoleTheme.Accent);
+                    screenRenderer.WriteAt(40, 41, "[I] Inspect Item", ConsoleTheme.Accent);
+                }
+                else
+                {
+                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", ConsoleTheme.Accent);
+                }
+            }
+            else
+            {
+                screenRenderer.WriteAt(7, 41, "[UP/DOWN] Navigate Panel Items", ConsoleTheme.Accent);
+                screenRenderer.WriteAt(40, 41, "[LEFT/RIGHT] Select Panel", ConsoleTheme.Accent);
+            }
 
-            screenRenderer.WriteAt(
-                40, 41, "[LEFT/RIGHT] Select Panel",
-                ConsoleTheme.Accent);
-
-            screenRenderer.WriteAt(
-                73, 41, "[ESC] Return to Main menu",
-                ConsoleTheme.Accent);
+            screenRenderer.WriteAt(73, 41, "[ESC] Return to Main Menu", ConsoleTheme.Accent);
         }
     }
 }
