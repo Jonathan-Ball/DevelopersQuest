@@ -127,12 +127,13 @@ public class ConsoleRenderer
             WriteAt(x, row, line, color);
     }
     public void DrawPanel(
-        int x,
-        int y,
-        int width,
-        int height,
-        string title,
-        bool isSelected = false)
+    int x,
+    int y,
+    int width,
+    int height,
+    string title,
+    bool isSelected = false,
+    ConsoleColor? borderColor = null)
     {
         if (width < 3 || height < 3)
             throw new ArgumentOutOfRangeException(nameof(width));
@@ -140,19 +141,42 @@ public class ConsoleRenderer
         if (x < 0 || y < 0 || x + width > Width || y + height > Height)
             throw new ArgumentOutOfRangeException(nameof(width));
 
-        var borderColor = isSelected ? ConsoleTheme.SelectedBorder : ConsoleTheme.Border;
+        var color = borderColor ?? (isSelected
+            ? ConsoleTheme.SelectedBorder
+            : ConsoleTheme.Border);
 
-        WriteAt(x, y, "┌" + new string('─', width - 2) + "┐", borderColor);
-        WriteAt(x, y + height - 1, "└" + new string('─', width - 2) + "┘", borderColor);
+        WriteAt(x, y, "┌" + new string('─', width - 2) + "┐", color);
+        WriteAt(x, y + height - 1, "└" + new string('─', width - 2) + "┘", color);
 
         for (int row = y + 1; row < y + height - 1; row++)
         {
-            WriteAt(x, row, "│", borderColor);
-            WriteAt(x + width - 1, row, "│", borderColor);
+            WriteAt(x, row, "│", color);
+            WriteAt(x + width - 1, row, "│", color);
         }
 
         if (!string.IsNullOrWhiteSpace(title))
             WriteAt(x + 2, y, $" {title.ToUpperInvariant()} ", ConsoleTheme.Heading);
+    }
+    public void DrawLine(int x0, int y0, int x1, int y1, ConsoleColor color = ConsoleTheme.Normal)
+    {
+        int dx = Math.Abs(x1 - x0);
+        int dy = Math.Abs(y1 - y0);
+        int sx = x0 < x1 ? 1 : -1;
+        int sy = y0 < y1 ? 1 : -1;
+        int error = dx - dy;
+
+        while (true)
+        {
+            WriteAt(x0, y0, "█", color);
+
+            if (x0 == x1 && y0 == y1)
+                break;
+
+            int error2 = error * 2;
+
+            if (error2 > -dy) { error -= dy; x0 += sx; }
+            if (error2 < dx) { error += dx; y0 += sy; }
+        }
     }
 
     /// <summary>Shown by the ScreenManager when the window is smaller than the layout.</summary>
@@ -171,4 +195,5 @@ public class ConsoleRenderer
         }
         catch (IOException) { }
     }
+
 }

@@ -16,8 +16,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
         private CharacterCreationFocus _focus = CharacterCreationFocus.Name;
         private readonly DevelopersQuest.Core.Character.Attribute[] _attributes = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>();
 
-        public event Action? BackRequested;
-        public event Action<Player>? CharacterCreated;
+        public event Action<Player>? OnCharacterCreated;
 
         public CreateCharacterScreen()
         {
@@ -54,7 +53,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
                     if (_focus == CharacterCreationFocus.Attributes) HandleAdjustment(key.Key);
                     break;
                 case ConsoleKey.Escape:
-                    BackRequested?.Invoke();
+                    RequestBack();
                     break;
             }
         }
@@ -234,7 +233,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
 
             player.SetName(_characterName.Trim());
 
-            CharacterCreated?.Invoke(player);
+            OnCharacterCreated?.Invoke(player);
         }
     }
 }

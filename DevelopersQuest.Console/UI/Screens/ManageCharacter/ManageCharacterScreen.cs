@@ -13,8 +13,7 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
     {
         private readonly NavigationController<ManageCharacterItem> _navigation;
 
-        public event Action<ManageCharacterItem>? ItemSelected;
-        public event Action? BackRequested;
+        public event Action<ManageCharacterItem>? OnItemSelected;
 
         public ManageCharacterScreen()
         {
@@ -102,7 +101,7 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
                     HandleSelection();
                     break;
                 case ConsoleKey.Escape:
-                    BackRequested?.Invoke();
+                    RequestBack();
                     break;
             }
         }
@@ -113,7 +112,7 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
 
             var selectedItem = _navigation.SelectedItem.Value;
 
-            ItemSelected?.Invoke(selectedItem);
+            OnItemSelected?.Invoke(selectedItem);
         }
     }
 }

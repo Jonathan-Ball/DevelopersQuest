@@ -1,8 +1,9 @@
 ﻿using DevelopersQuest.Console;
+using DevelopersQuest.Console.UI.Rendering;
 using DevelopersQuest.Infrastructure.Persistence;
 
-System.Console.WindowWidth = 160;
-System.Console.WindowHeight = 45;
+System.Console.WindowWidth = ConsoleLayout.Width;
+System.Console.WindowHeight = ConsoleLayout.Height;
 
 var saveDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DevelopersQuest", "Saves");
 

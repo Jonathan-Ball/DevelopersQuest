@@ -18,7 +18,11 @@ namespace DevelopersQuest.Console.UI.Core
             ArgumentNullException.ThrowIfNull(screen);
 
             Current?.OnPause();
+
+            screen.OnBackRequested += Pop;
+
             _screens.Add(screen);
+
             screen.OnEnter();
         }
 
@@ -32,13 +36,6 @@ namespace DevelopersQuest.Console.UI.Core
 
             Current?.OnResume();
         }
-
-        //public void SetScreen(Screen screen)
-        //{
-        //    ArgumentNullException.ThrowIfNull(screen);
-
-        //    _currentScreen = screen;
-        //}
 
         /// <summary>Swap the top screen (e.g. Combat -> Victory) without growing the stack.</summary>
         public void Replace(Screen screen)
@@ -79,7 +76,6 @@ namespace DevelopersQuest.Console.UI.Core
             {
                 if (!RenderStack())
                 {
-                    // Window too small: show a message, ignore keys, and keep checking until it's resized.
                     _renderer.ShowResizeMessage();
 
                     while (!_renderer.CanDraw())
@@ -88,11 +84,15 @@ namespace DevelopersQuest.Console.UI.Core
                         Thread.Sleep(100);
                     }
 
-                    continue;   // window is big enough now, redraw everything
+                    continue;
                 }
 
-                var key = System.Console.ReadKey(true);
-                Current?.HandleInput(key);
+                Current?.Update();
+
+                if (System.Console.KeyAvailable)
+                    Current?.HandleInput(System.Console.ReadKey(true));
+
+                Thread.Sleep(16);
             }
         }
         public void Quit()

@@ -11,11 +11,10 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
 {
     public class MainMenuScreen : Screen
     {
-        private readonly Player? _player;
         private readonly NavigationController<MainMenuItem> _navigation;
         private readonly Func<Player?> _getPlayer;
 
-        public event Action<MainMenuItem>? ItemSelected;
+        public event Action<MainMenuItem>? OnItemSelected;
 
         public MainMenuScreen(Func<Player?> getPlayer)
         {
@@ -116,7 +115,7 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
 
             MainMenuItem selectedItem = _navigation.SelectedItem.Value;
 
-            ItemSelected?.Invoke(selectedItem);
+            OnItemSelected?.Invoke(selectedItem);
         }
     }
 }

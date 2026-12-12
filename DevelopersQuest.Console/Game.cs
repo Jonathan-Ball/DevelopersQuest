@@ -1,11 +1,13 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Screens.CharacterCreation;
-using DevelopersQuest.Console.UI.Screens.Inventory;
+using DevelopersQuest.Console.UI.Screens.CharacterInventory;
+using DevelopersQuest.Console.UI.Screens.ItemInspectionOverlay;
 using DevelopersQuest.Console.UI.Screens.MainMenu;
 using DevelopersQuest.Console.UI.Screens.ManageCharacterScreen;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Core.Interfaces;
+using DevelopersQuest.Core.Items;
 
 namespace DevelopersQuest.Console
 {
@@ -28,7 +30,7 @@ namespace DevelopersQuest.Console
             {
                 var menu = new MainMenuScreen(() => Player);
 
-                menu.ItemSelected += HandleMainMenuSelection;
+                menu.OnItemSelected += HandleMainMenuSelection;
 
                 ScreenManager.Push(menu);
 
@@ -63,7 +65,6 @@ namespace DevelopersQuest.Console
         {
             ScreenManager.Quit();
         }
-
         private void HandleManageCharacterSelection(ManageCharacterItem selectedItem)
         {
             switch (selectedItem)
@@ -78,14 +79,12 @@ namespace DevelopersQuest.Console
                     break;
             }
         }
-
         private void ShowSelectCharacter()
         {
             var players = _playerRepository.LoadAll();
             var screen = new SelectCharacterScreen(players);
 
-            screen.BackRequested += ScreenManager.Pop;
-            screen.ItemSelected += OnCharacterSelected;
+            screen.OnItemSelected += OnCharacterSelected;
 
             ScreenManager.Push(screen);
         }
@@ -93,8 +92,7 @@ namespace DevelopersQuest.Console
         {
             var screen = new ManageCharacterScreen();
 
-            screen.BackRequested += ScreenManager.Pop;
-            screen.ItemSelected += HandleManageCharacterSelection;
+            screen.OnItemSelected += HandleManageCharacterSelection;
 
             ScreenManager.Push(screen);
         }
@@ -102,8 +100,7 @@ namespace DevelopersQuest.Console
         {
             var screen = new CreateCharacterScreen();
 
-            screen.BackRequested += ScreenManager.Pop;
-            screen.CharacterCreated += OnCharacterCreated;
+            screen.OnCharacterCreated += OnCharacterCreated;
 
             ScreenManager.Push(screen);
         }
@@ -113,10 +110,16 @@ namespace DevelopersQuest.Console
             {
                 var screen = new CharacterInventoryScreen(Player, _combatEngine);
 
-                screen.BackRequested += ScreenManager.Pop;
+                screen.OnInspectItem += ShowInspectionItem;
 
                 ScreenManager.Push(screen);
             }
+        }
+        private void ShowInspectionItem(Item item)
+        {
+            var screen = new ItemInspectionScreen(item);
+
+            ScreenManager.Push(screen);
         }
         private void OnCharacterCreated(Player player)
         {
@@ -138,6 +141,4 @@ namespace DevelopersQuest.Console
 
         }
     }
-    
-    
 }

@@ -2,7 +2,6 @@
 using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
 using DevelopersQuest.Console.UI.Rendering;
-using DevelopersQuest.Console.UI.Screens.CharacterInventory;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Core.Items;
@@ -10,10 +9,12 @@ using DevelopersQuest.Core.Items.Consumables;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 
-namespace DevelopersQuest.Console.UI.Screens.Inventory
+namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
 {
     public class CharacterInventoryScreen : Screen
     {
+        public event Action<Item> OnInspectItem;
+
         private InventoryPanel _selectedPanel = InventoryPanel.Attributes;
         private readonly Character _character;
         private readonly CombatEngine _combatEngine;
@@ -23,10 +24,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
         private readonly NavigationController<CombatStatType> _combatStatNavigation;
         private readonly NavigationController<InventoryItem> _inventoryNavigation;
         private InventoryFocus _selectedInventoryFocus = InventoryFocus.Equipped;
-
-        public event Action? BackRequested;
-
-        //private readonly NavigationController<MainMenuItem> _inventoryNavigation;
 
         public CharacterInventoryScreen(Character character, CombatEngine combatEngine)
         {
@@ -43,7 +40,7 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                     EquipmentType = EquipmentType.Weapon, 
                     CombatStatModifiers = new List<CombatStatModifier>{new CombatStatModifier(CombatStatTargetType.AttackDamage, 10, ModifierType.Flat) } }, 1);
             //var equipmentItems = Enum.GetValues<EquipmentItem>().Select(item => new NavigationItem<EquipmentItem>(item, item.GetDescription())).ToList();
-            var inventoryItems = _character.Inventory.Items.Select(item => new NavigationItem<InventoryItem>(item, item.Item.Name)).ToList();
+            var inventoryItems = _character.Inventory.Items.Select(item => new NavigationItem<InventoryItem>(item, item?.Item?.Name ?? string.Empty)).ToList();
             _attributeNavigation = new NavigationController<DevelopersQuest.Core.Character.Attribute>(attributeItems);
             _combatStatNavigation = new NavigationController<CombatStatType>(combatStatItems);
             //_equipmentNavigation = new NavigationController<EquipmentItem>(attributeItems);
@@ -54,7 +51,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
             if (_selectedPanel > InventoryPanel.Attributes)
                 _selectedPanel--;
         }
-
         private void MoveToNextPanel()
         {
             if (_selectedPanel < InventoryPanel.Inventory)
@@ -62,7 +58,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
         }
         public override void HandleInput(ConsoleKeyInfo key)
         {
-
             if (_selectedPanel == InventoryPanel.Inventory && _isInventoryFocused)
             {
                 HandleInventoryInput(key.Key);
@@ -77,7 +72,7 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                     MoveToNextPanel();
                     return;
                 case ConsoleKey.Escape:
-                    BackRequested?.Invoke();
+                    RequestBack();
                     return;
                 case ConsoleKey.Enter:
                     if (_selectedPanel == InventoryPanel.Inventory) _isInventoryFocused = true;
@@ -99,7 +94,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                     break;
             }
         }
-
         private void HandleInventoryInput(ConsoleKey key)
         {
             switch (key)
@@ -119,9 +113,11 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                 case ConsoleKey.DownArrow:
                     if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveDown();
                     break;
+                case ConsoleKey.I:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory && _inventoryNavigation.SelectedItem != null) OnInspectItem?.Invoke(_inventoryNavigation.SelectedItem.Value.Item);
+                    break;
             }
         }
-
         private void HandleAttributeInput(ConsoleKey key)
         {
             switch (key)
@@ -146,7 +142,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                     break;
             }
         }
-
         public override void Render(ConsoleRenderer screenRenderer)
         {
             RenderHeader(screenRenderer);
@@ -155,7 +150,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
             RenderInventory(screenRenderer);
             RenderFooter(screenRenderer);
         }
-
         private void RenderHeader(ConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
@@ -163,7 +157,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
             screenRenderer.WriteAt(110, 3, $"LEVEL: {_character.Level}", ConsoleTheme.Accent);
             screenRenderer.WriteAt(5, 4, $"Carry Capacity: {_character.CarryCapacity:0.0} kg", ConsoleTheme.Normal);
         }
-
         private void RenderAttributes(ConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 8, 38, 30, "Base Attributes", _selectedPanel == InventoryPanel.Attributes);
@@ -200,7 +193,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                 }
             }
         }
-
         private void RenderCombatStats(ConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(42, 8, 38, 30, "Combat Stats", _selectedPanel == InventoryPanel.CombatStats);
@@ -240,7 +232,6 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                 screenRenderer.WriteAt(72, 27, "+10%", ConsoleTheme.Bonus);
             }
         }
-
         private void RenderInventory(ConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(82, 8, 76, 30, "Inventory", _selectedPanel == InventoryPanel.Inventory);
@@ -269,11 +260,11 @@ namespace DevelopersQuest.Console.UI.Screens.Inventory
                 index++;
             }
         }
-
         private void RenderFooter(ConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
 
+            //TODO maybe need work when adding equipment 
             if (_selectedPanel == InventoryPanel.Inventory)
             {
                 if (!_isInventoryFocused)
