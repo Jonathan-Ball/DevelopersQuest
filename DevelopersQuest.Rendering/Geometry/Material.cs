@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DevelopersQuest.Rendering.Geometry
 {
-    public enum PreviewMaterial
+    public enum Material
     {
         Default,
         Glass,

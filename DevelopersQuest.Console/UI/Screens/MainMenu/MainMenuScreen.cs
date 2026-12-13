@@ -1,8 +1,10 @@
 ﻿using DevelopersQuest.Console.UI.Core;
-using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
+using DevelopersQuest.Console.UI.Navigation.Enums;
 using DevelopersQuest.Core.Character;
+using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Terminal;
+using Spectre.Console;
 
 namespace DevelopersQuest.Console.UI.Screens.MainMenu
 {
@@ -41,7 +43,7 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
             }
         }
 
-        public override void Render(ConsoleRenderer screenRenderer)
+        public override void Render(SpectreConsoleRenderer screenRenderer)
         {
             // Header
             screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
@@ -49,7 +51,7 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
             screenRenderer.WriteAt(
                 5, 3,
                 "WELCOME, ADVENTURER!",
-                ConsoleTheme.Heading);
+                GameColorPalette.Heading);
 
             // Main menu
             screenRenderer.DrawPanel(2, 8, 100, 30, "Main Menu");
@@ -60,9 +62,9 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
 
                 string pointer = isSelected ? " > " : "   ";
 
-                ConsoleColor color = isSelected
-                    ? ConsoleTheme.Highlight
-                    : ConsoleTheme.Normal;
+                Color color = isSelected
+                    ? GameColorPalette.Highlight
+                    : GameColorPalette.Normal;
 
                 screenRenderer.WriteAt(
                     7,
@@ -81,16 +83,16 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
             screenRenderer.WriteAt(
                 108, 14,
                 "Your adventure starts here.",
-                ConsoleTheme.Secondary);
+                GameColorPalette.Secondary);
 
             screenRenderer.WriteAt(
                 108, 19,
                 $"Selected: {_navigation.SelectedItem?.Value}",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             var player = _getPlayer();
             var selectedPlayerText = player != null ? $"Selected Player: {player.Name}" : "No character selected";
-            screenRenderer.WriteAt(108, 23, selectedPlayerText, ConsoleTheme.Accent);
+            screenRenderer.WriteAt(108, 23, selectedPlayerText, GameColorPalette.Accent);
 
             // Footer
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
@@ -98,12 +100,12 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
             screenRenderer.WriteAt(
                 7, 41,
                 "[UP/DOWN] Navigate",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             screenRenderer.WriteAt(
                 40, 41,
                 "[ENTER] Select",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
         }
 
         private void HandleSelection()

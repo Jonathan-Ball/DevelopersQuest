@@ -12,10 +12,10 @@
             return _vertices.Count - 1;
         }
 
-        public void AddEdge(int a, int b, PreviewMaterial material) => _edges.Add(new(a, b, material));
+        public void AddEdge(int a, int b, Material material) => _edges.Add(new(a, b, material));
 
         /// <summary>Adds a triangle, flipping its winding so the normal points away from 'inside'.</summary>
-        public void AddTriangle(int a, int b, int c, PreviewMaterial material, Vector3 inside)
+        public void AddTriangle(int a, int b, int c, Material material, Vector3 inside)
         {
             Vector3 va = _vertices[a], vb = _vertices[b], vc = _vertices[c];
             Vector3 normal = vc.Minus(va).Cross(vb.Minus(va));
@@ -26,13 +26,13 @@
             _faces.Add(new MeshFace(a, b, c, material));
         }
 
-        public void AddQuad(int a, int b, int c, int d, PreviewMaterial material, Vector3 inside)
+        public void AddQuad(int a, int b, int c, int d, Material material, Vector3 inside)
         {
             AddTriangle(a, b, c, material, inside);
             AddTriangle(a, c, d, material, inside);
         }
 
-        public void AddBox(Vector3 center, Vector3 half, PreviewMaterial material, PreviewMaterial edgeMaterial)
+        public void AddBox(Vector3 center, Vector3 half, Material material, Material edgeMaterial)
         {
             int[] v = new int[8];
             for (int i = 0; i < 8; i++)

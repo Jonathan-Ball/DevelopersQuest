@@ -5,7 +5,7 @@ namespace DevelopersQuest.Console.UI.Core
     public class ScreenManager
     {
         private readonly List<Screen> _screens = new(); // index 0 = bottom, last = top
-        private readonly ConsoleRenderer _renderer = new();
+        private readonly SpectreConsoleRenderer _renderer = new();
         private bool _isRunning;
         public Screen? Current => _screens.Count > 0 ? _screens[^1] : null;
         public int Depth => _screens.Count;

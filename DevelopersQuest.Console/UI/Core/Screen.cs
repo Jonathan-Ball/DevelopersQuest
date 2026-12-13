@@ -13,7 +13,7 @@ namespace DevelopersQuest.Console.UI.Core
         public virtual void OnExit() { }    // popped off the stack
         public virtual void OnPause() { }   // another screen was pushed on top
         public virtual void OnResume() { }  // the screen above was popped
-        public abstract void Render(ConsoleRenderer screenRenderer);
+        public abstract void Render(SpectreConsoleRenderer screenRenderer);
         public abstract void HandleInput(ConsoleKeyInfo key);
         public virtual void Update() { }
         protected void RequestBack() => OnBackRequested?.Invoke();

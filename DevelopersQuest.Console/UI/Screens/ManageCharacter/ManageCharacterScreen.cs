@@ -1,7 +1,9 @@
 ﻿using DevelopersQuest.Console.UI.Core;
-using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
+using DevelopersQuest.Console.UI.Navigation.Enums;
+using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Terminal;
+using Spectre.Console;
 
 namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
 {
@@ -22,7 +24,7 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
             _navigation = new NavigationController<ManageCharacterItem>(items);
         }
 
-        public override void Render(ConsoleRenderer screenRenderer)
+        public override void Render(SpectreConsoleRenderer screenRenderer)
         {
             // Header
             screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
@@ -30,7 +32,7 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
             screenRenderer.WriteAt(
                 5, 3,
                 "WELCOME, ADVENTURER!",
-                ConsoleTheme.Heading);
+                GameColorPalette.Heading);
 
             // Main menu
             screenRenderer.DrawPanel(2, 8, 100, 30, "Manage Characters");
@@ -41,9 +43,9 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
 
                 string pointer = isSelected ? " > " : "   ";
 
-                ConsoleColor color = isSelected
-                    ? ConsoleTheme.Highlight
-                    : ConsoleTheme.Normal;
+                Color color = isSelected
+                    ? GameColorPalette.Highlight
+                    : GameColorPalette.Normal;
 
                 screenRenderer.WriteAt(
                     7,
@@ -62,12 +64,12 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
             screenRenderer.WriteAt(
                 108, 14,
                 "The world is for your taking.",
-                ConsoleTheme.Secondary);
+                GameColorPalette.Secondary);
 
             screenRenderer.WriteAt(
                 108, 19,
                 $"Selected: {_navigation.SelectedItem?.Value}",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             // Footer
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
@@ -75,12 +77,12 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
             screenRenderer.WriteAt(
                 7, 41,
                 "[UP/DOWN] Navigate",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             screenRenderer.WriteAt(
                 40, 41,
                 "[ENTER] Select",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
         }
 
         public override void HandleInput(ConsoleKeyInfo key)

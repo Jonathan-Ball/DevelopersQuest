@@ -1,8 +1,10 @@
 ﻿using DevelopersQuest.Console.UI.Core;
-using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
+using DevelopersQuest.Console.UI.Navigation.Enums;
 using DevelopersQuest.Core.Character;
+using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Terminal;
+using Spectre.Console;
 
 namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
 {
@@ -112,30 +114,38 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
             }
         }
 
-        public override void Render(ConsoleRenderer screenRenderer)
+        public override void Render(SpectreConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
             
             screenRenderer.WriteAt(
-                5, 3, "CREATE YOUR CHARACTER", ConsoleTheme.Heading);
+                5, 3, "CREATE YOUR CHARACTER", GameColorPalette.Heading);
 
             screenRenderer.DrawPanel(2, 8, 156, 30, "Character Creation");
 
             // Character name
+            // Character name
             screenRenderer.WriteAt(
-                7, 10, "CHARACTER NAME", ConsoleTheme.Accent);
+                7, 10, "CHARACTER NAME", GameColorPalette.Accent);
 
             bool nameSelected = _focus == CharacterCreationFocus.Name;
-            screenRenderer.WriteAt(7, 12, $"{(nameSelected ? " > " : "   ")}Name: {_characterName}", nameSelected ? ConsoleTheme.Highlight : ConsoleTheme.Normal);
+            Color? bg = _isEditingName ? GameColorPalette.SelectionBackground : null;
+
+            if (_isEditingName)
+                screenRenderer.FillRect(7, 12, 60, 1, ' ', null, GameColorPalette.SelectionBackground);
+
+            screenRenderer.WriteAt(7, 12, $"{(nameSelected ? " > " : "   ")}Name: {_characterName}",
+                nameSelected ? GameColorPalette.Highlight : GameColorPalette.Normal, bg);
 
             // Attribute points
+            // Attribute points
             screenRenderer.WriteAt(
-                7, 15, "DISTRIBUTE BASE STATS", ConsoleTheme.Accent);
+                7, 15, "DISTRIBUTE BASE STATS", GameColorPalette.Accent);
 
             screenRenderer.WriteAt(
                 7, 17,
                 $"Available points: {_creator.AvailablePoints} / {CharacterCreator.StartingBonusPoints}",
-                ConsoleTheme.Normal);
+                GameColorPalette.Normal);
 
             for (int i = 0; i < _navigation.Items.Count; i++)
             {
@@ -146,9 +156,9 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
 
                 string pointer = isSelected ? " > " : "   ";
 
-                ConsoleColor color = isSelected
-                    ? ConsoleTheme.Highlight
-                    : ConsoleTheme.Normal;
+                Color color = isSelected
+                    ? GameColorPalette.Highlight
+                    : GameColorPalette.Normal;
 
                 var attribute = _attributes[i];
 
@@ -168,25 +178,25 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
             }
 
             bool confirmSelected = _focus == CharacterCreationFocus.Confirm;
-            screenRenderer.WriteAt(7, 33, $"{(confirmSelected ? " > " : "   ")}Confirm", _creator.CanComplete() ? ConsoleTheme.Success : ConsoleTheme.Secondary);
+            screenRenderer.WriteAt(7, 33, $"{(confirmSelected ? " > " : "   ")}Confirm", _creator.CanComplete() ? GameColorPalette.Success : GameColorPalette.Secondary);
 
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
 
             screenRenderer.WriteAt(
                 7, 41, "[UP/DOWN] Navigate",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             screenRenderer.WriteAt(
                 40, 41, "[LEFT/RIGHT] Adjust",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             screenRenderer.WriteAt(
                 73, 41, "[ENTER] Select",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
 
             screenRenderer.WriteAt(
                 106, 41, "[ESC] Return to Main menu",
-                ConsoleTheme.Accent);
+                GameColorPalette.Accent);
         }
         private void HandleSelection()
         {

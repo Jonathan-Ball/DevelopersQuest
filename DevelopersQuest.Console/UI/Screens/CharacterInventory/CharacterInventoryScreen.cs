@@ -1,12 +1,13 @@
 ﻿using DevelopersQuest.Console.UI.Core;
-using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
+using DevelopersQuest.Console.UI.Navigation.Enums;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Core.Items;
 using DevelopersQuest.Core.Items.Consumables;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
+using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Terminal;
 
 namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
@@ -143,7 +144,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
                     break;
             }
         }
-        public override void Render(ConsoleRenderer screenRenderer)
+        public override void Render(SpectreConsoleRenderer screenRenderer)
         {
             RenderHeader(screenRenderer);
             RenderAttributes(screenRenderer);
@@ -151,14 +152,14 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             RenderInventory(screenRenderer);
             RenderFooter(screenRenderer);
         }
-        private void RenderHeader(ConsoleRenderer screenRenderer)
+        private void RenderHeader(SpectreConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
-            screenRenderer.WriteAt(5, 3, $"CHARACTER: {_character.Name.ToUpper()}", ConsoleTheme.Heading);
-            screenRenderer.WriteAt(110, 3, $"LEVEL: {_character.Level}", ConsoleTheme.Accent);
-            screenRenderer.WriteAt(5, 4, $"Carry Capacity: {_character.CarryCapacity:0.0} kg", ConsoleTheme.Normal);
+            screenRenderer.WriteAt(5, 3, $"CHARACTER: {_character.Name.ToUpper()}", GameColorPalette.Heading);
+            screenRenderer.WriteAt(110, 3, $"LEVEL: {_character.Level}", GameColorPalette.Accent);
+            screenRenderer.WriteAt(5, 4, $"Carry Capacity: {_character.CarryCapacity:0.0} kg", GameColorPalette.Normal);
         }
-        private void RenderAttributes(ConsoleRenderer screenRenderer)
+        private void RenderAttributes(SpectreConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 8, 38, 30, "Base Attributes", _selectedPanel == InventoryPanel.Attributes);
 
@@ -170,12 +171,12 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
                 var calculatedValue = _calculatedStats.Attributes[attribute.Key];
                 var bonus = calculatedValue - baseValue;
                 var isSelected = _attributeNavigation.SelectedItem?.Value == attribute.Key;
-                var color = isSelected ? ConsoleTheme.Highlight : ConsoleTheme.Normal;
+                var color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
 
                 screenRenderer.WriteAt(5, 12 + index, $"{attribute.Key,-14}", color);
                 screenRenderer.WriteAt(20, 12 + index, $"{baseValue,4}", color);
-                screenRenderer.WriteAt(25, 12 + index, $"{(bonus >= 0 ? "+" : "")}{bonus,4}", bonus > 0 ? ConsoleTheme.Bonus : bonus < 0 ? ConsoleTheme.Negative : ConsoleTheme.Secondary);
-                screenRenderer.WriteAt(31, 12 + index, $"={calculatedValue,4}", isSelected ? ConsoleTheme.Heading : ConsoleTheme.Normal);
+                screenRenderer.WriteAt(25, 12 + index, $"{(bonus >= 0 ? "+" : "")}{bonus,4}", bonus > 0 ? GameColorPalette.Bonus : bonus < 0 ? GameColorPalette.Negative : GameColorPalette.Secondary);
+                screenRenderer.WriteAt(31, 12 + index, $"={calculatedValue,4}", isSelected ? GameColorPalette.Heading : GameColorPalette.Normal);
 
                 index++;
             }
@@ -189,12 +190,12 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
 
                 if (bonus != 0)
                 {
-                    screenRenderer.WriteAt(5, 24, "── Attribute Bonuses ──────────", ConsoleTheme.Heading);
+                    screenRenderer.WriteAt(5, 24, "── Attribute Bonuses ──────────", GameColorPalette.Heading);
                     // Item bonus details will go here later.
                 }
             }
         }
-        private void RenderCombatStats(ConsoleRenderer screenRenderer)
+        private void RenderCombatStats(SpectreConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(42, 8, 38, 30, "Combat Stats", _selectedPanel == InventoryPanel.CombatStats);
 
@@ -214,37 +215,37 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             foreach (var stat in stats)
             {
                 var isSelected = selectedStat == stat.Key;
-                var color = isSelected ? ConsoleTheme.Highlight : ConsoleTheme.Normal;
+                var color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
 
                 screenRenderer.WriteAt(46, 12 + index * 2, $"{stat.Key.GetDescription(),-20}", color);
-                screenRenderer.WriteAt(68, 12 + index * 2, $"{stat.Value,5}", isSelected ? ConsoleTheme.Heading : ConsoleTheme.Normal);
+                screenRenderer.WriteAt(68, 12 + index * 2, $"{stat.Value,5}", isSelected ? GameColorPalette.Heading : GameColorPalette.Normal);
 
                 index++;
             }
 
-            screenRenderer.WriteAt(46, 24, $"── {selectedStat?.GetDescription()} Bonuses ──", ConsoleTheme.Heading);
+            screenRenderer.WriteAt(46, 24, $"── {selectedStat?.GetDescription()} Bonuses ──", GameColorPalette.Heading);
 
             //TODO what is this shit
             if (selectedStat == CombatStatType.AttackDamage)
             {
-                screenRenderer.WriteAt(46, 26, "Iron Longsword", ConsoleTheme.Normal);
-                screenRenderer.WriteAt(72, 26, "+15", ConsoleTheme.Bonus);
-                screenRenderer.WriteAt(46, 27, "Enchantment", ConsoleTheme.Normal);
-                screenRenderer.WriteAt(72, 27, "+10%", ConsoleTheme.Bonus);
+                screenRenderer.WriteAt(46, 26, "Iron Longsword", GameColorPalette.Normal);
+                screenRenderer.WriteAt(72, 26, "+15", GameColorPalette.Bonus);
+                screenRenderer.WriteAt(46, 27, "Enchantment", GameColorPalette.Normal);
+                screenRenderer.WriteAt(72, 27, "+10%", GameColorPalette.Bonus);
             }
         }
-        private void RenderInventory(ConsoleRenderer screenRenderer)
+        private void RenderInventory(SpectreConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(82, 8, 76, 30, "Inventory", _selectedPanel == InventoryPanel.Inventory);
 
-            screenRenderer.WriteAt(86, 11, "EQUIPPED", _selectedInventoryFocus == InventoryFocus.Equipped && _isInventoryFocused ? ConsoleTheme.Heading : ConsoleTheme.Highlight);
-            screenRenderer.WriteAt(86, 12, "------------------------------", ConsoleTheme.Normal);
+            screenRenderer.WriteAt(86, 11, "EQUIPPED", _selectedInventoryFocus == InventoryFocus.Equipped && _isInventoryFocused ? GameColorPalette.Heading : GameColorPalette.Highlight);
+            screenRenderer.WriteAt(86, 12, "------------------------------", GameColorPalette.Normal);
 
 
 
 
-            screenRenderer.WriteAt(122, 11, "INVENTORY", _selectedInventoryFocus == InventoryFocus.Inventory && _isInventoryFocused ? ConsoleTheme.Heading : ConsoleTheme.Highlight);
-            screenRenderer.WriteAt(122, 12, "------------------------------", ConsoleTheme.Normal);
+            screenRenderer.WriteAt(122, 11, "INVENTORY", _selectedInventoryFocus == InventoryFocus.Inventory && _isInventoryFocused ? GameColorPalette.Heading : GameColorPalette.Highlight);
+            screenRenderer.WriteAt(122, 12, "------------------------------", GameColorPalette.Normal);
 
             var selectedItem = _inventoryNavigation.SelectedItem?.Value;
 
@@ -254,14 +255,14 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             {
                 var isSelected = _isInventoryFocused && _selectedInventoryFocus == InventoryFocus.Inventory && selectedItem == item.Value;
 
-                var color = isSelected ? ConsoleTheme.Highlight : ConsoleTheme.Normal;
+                var color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
 
                 screenRenderer.WriteAt(122, 13 + index, $"{item.Label,-16} x{item.Value.Quantity}", color);
 
                 index++;
             }
         }
-        private void RenderFooter(ConsoleRenderer screenRenderer)
+        private void RenderFooter(SpectreConsoleRenderer screenRenderer)
         {
             screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
 
@@ -270,25 +271,25 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             {
                 if (!_isInventoryFocused)
                 {
-                    screenRenderer.WriteAt(7, 41, "[ENTER] Enter Inventory", ConsoleTheme.Accent);
+                    screenRenderer.WriteAt(7, 41, "[ENTER] Enter Inventory", GameColorPalette.Accent);
                 }
                 else if (_inventoryNavigation.SelectedItem != null)
                 {
-                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", ConsoleTheme.Accent);
-                    screenRenderer.WriteAt(40, 41, "[I] Inspect Item", ConsoleTheme.Accent);
+                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", GameColorPalette.Accent);
+                    screenRenderer.WriteAt(40, 41, "[I] Inspect Item", GameColorPalette.Accent);
                 }
                 else
                 {
-                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", ConsoleTheme.Accent);
+                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", GameColorPalette.Accent);
                 }
             }
             else
             {
-                screenRenderer.WriteAt(7, 41, "[UP/DOWN] Navigate Panel Items", ConsoleTheme.Accent);
-                screenRenderer.WriteAt(40, 41, "[LEFT/RIGHT] Select Panel", ConsoleTheme.Accent);
+                screenRenderer.WriteAt(7, 41, "[UP/DOWN] Navigate Panel Items", GameColorPalette.Accent);
+                screenRenderer.WriteAt(40, 41, "[LEFT/RIGHT] Select Panel", GameColorPalette.Accent);
             }
 
-            screenRenderer.WriteAt(73, 41, "[ESC] Return to Main Menu", ConsoleTheme.Accent);
+            screenRenderer.WriteAt(73, 41, "[ESC] Return to Main Menu", GameColorPalette.Accent);
         }
     }
 }

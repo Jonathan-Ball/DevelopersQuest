@@ -1,5 +1,7 @@
-﻿using DevelopersQuest.Rendering.Geometry;
+﻿using DevelopersQuest.Rendering.Colors;
+using DevelopersQuest.Rendering.Geometry;
 using DevelopersQuest.Rendering.Terminal;
+using Spectre.Console;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,15 +17,14 @@ namespace DevelopersQuest.Rendering
 
 
         public void Draw(
-            ConsoleRenderer renderer,
+            SpectreConsoleRenderer renderer,
             Mesh mesh,
             Transform3D transform,
             Camera camera,
             int x,
             int y,
             int width,
-            int height,
-            ConsoleColor color = ConsoleColor.Cyan)
+            int height)
         {
             Vector3[] transformedVertices = new Vector3[mesh.Vertices.Count];
 
@@ -138,16 +139,6 @@ namespace DevelopersQuest.Rendering
                 clippedEdges,
                 clippedFaces);
 
-            _rasterizer.Draw(
-                renderer,
-                clippedMesh,
-                projectedVertices,
-                vertexDepths,
-                x,
-                y,
-                width,
-                height);
-
             // Draw original mesh edges.
             int left = x;
             int top = y;
@@ -164,7 +155,7 @@ namespace DevelopersQuest.Rendering
                 Vector2 s = _projection.Project(line[0], camera, width, height);
                 Vector2 e = _projection.Project(line[1], camera, width, height);
 
-                ConsoleColor edgeColor = mesh.EdgeColor ?? GetEdgeColor(edge.Material, color);
+                Color edgeColor = mesh.EdgeColor ?? GameColorPalette.Edge(edge.Material);
 
                 MeshRasterizer.DrawEdge(
                     renderer, depthBuffer,
@@ -349,19 +340,5 @@ namespace DevelopersQuest.Rendering
 
             return result;
         }
-
-        private static ConsoleColor GetEdgeColor(PreviewMaterial material, ConsoleColor fallback) => material switch
-        {
-            PreviewMaterial.Metal => ConsoleColor.DarkGray,
-            PreviewMaterial.Wood => ConsoleColor.DarkGray,
-            PreviewMaterial.Cork => ConsoleColor.DarkGray,
-            PreviewMaterial.Glass => ConsoleColor.DarkBlue,
-            PreviewMaterial.RedLiquid => ConsoleColor.DarkRed,
-            PreviewMaterial.BlueLiquid => ConsoleColor.DarkBlue,
-            PreviewMaterial.GreenLiquid => ConsoleColor.DarkGreen,
-            PreviewMaterial.DarkMetal => ConsoleColor.Gray,
-            PreviewMaterial.Foliage => ConsoleColor.DarkYellow,
-            _ => fallback
-        };
     }
 }

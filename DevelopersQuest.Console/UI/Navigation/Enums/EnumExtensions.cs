@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Reflection;
 
-namespace DevelopersQuest.Console.UI.Enums
+namespace DevelopersQuest.Console.UI.Navigation.Enums
 {
     public static class EnumExtensions
     {

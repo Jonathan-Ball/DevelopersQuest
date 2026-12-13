@@ -1,4 +1,6 @@
-﻿using DevelopersQuest.Rendering.Terminal;
+﻿using DevelopersQuest.Rendering.Colors;
+using DevelopersQuest.Rendering.Terminal;
+using Spectre.Console;
 
 namespace DevelopersQuest.Rendering.Geometry;
 
@@ -6,65 +8,49 @@ public class MeshRasterizer
 {
     private static readonly string[] ShadeGlyphs = ["░", "▒", "▓", "█"];
 
-    private static (string Glyph, ConsoleColor Color) ShadeStyle(ConsoleColor baseColor, double shade)
-    {
-        bool lit = shade >= 0.55;
-
-        ConsoleColor color = baseColor switch
-        {
-            ConsoleColor.Gray => lit ? ConsoleColor.White : ConsoleColor.Gray,
-            ConsoleColor.Cyan => lit ? ConsoleColor.Cyan : ConsoleColor.DarkCyan,
-            ConsoleColor.Red => lit ? ConsoleColor.Red : ConsoleColor.DarkRed,
-            ConsoleColor.Blue => lit ? ConsoleColor.Blue : ConsoleColor.DarkBlue,
-            ConsoleColor.Green => lit ? ConsoleColor.Green : ConsoleColor.DarkGreen,
-            ConsoleColor.DarkYellow => lit ? ConsoleColor.DarkYellow : ConsoleColor.DarkRed,
-            ConsoleColor.DarkGray => lit ? ConsoleColor.DarkCyan : ConsoleColor.DarkGray,
-            _ => lit ? baseColor : ConsoleColor.DarkGray
-        };
-
-        return ("█", color);
-    }
     public double[] Draw(
-        ConsoleRenderer renderer,
-        Mesh mesh,
-        Vector2[] projectedVertices,
-        double[] vertexDepths,
-        int x,
-        int y,
-        int width,
-        int height)
+    SpectreConsoleRenderer renderer, Mesh mesh,
+    Vector2[] projectedVertices, double[] vertexDepths,
+    int x, int y, int width, int height)
     {
-        // Create a fresh depth buffer for this rendering pass.
         double[] depthBuffer = new double[width * height];
+        bool[] glassMask = new bool[width * height];   // stops shared triangle edges blending twice
+        const string glyph = "█";
 
-        foreach (MeshFace face in mesh.Faces)
+        for (int pass = 0; pass < 2; pass++)
         {
-            Vector2 a = projectedVertices[face.A];
-            Vector2 b = projectedVertices[face.B];
-            Vector2 c = projectedVertices[face.C];
+            bool glassPass = pass == 1;
 
-            double depthA = vertexDepths[face.A];
-            double depthB = vertexDepths[face.B];
-            double depthC = vertexDepths[face.C];
+            foreach (MeshFace face in mesh.Faces)
+            {
+                if (GameColorPalette.IsTransparent(face.Material) != glassPass)
+                    continue;
 
-            if (double.IsNaN(a.X) || double.IsNaN(b.X) || double.IsNaN(c.X))
-                continue;
+                Vector2 a = projectedVertices[face.A];
+                Vector2 b = projectedVertices[face.B];
+                Vector2 c = projectedVertices[face.C];
 
-            if (double.IsNaN(depthA) || double.IsNaN(depthB) || double.IsNaN(depthC))
-                continue;
+                double depthA = vertexDepths[face.A];
+                double depthB = vertexDepths[face.B];
+                double depthC = vertexDepths[face.C];
 
-            var (glyph, color) = ShadeStyle(GetMaterialColor(face.Material), face.Shade);
+                if (double.IsNaN(a.X) || double.IsNaN(b.X) || double.IsNaN(c.X)) continue;
+                if (double.IsNaN(depthA) || double.IsNaN(depthB) || double.IsNaN(depthC)) continue;
 
-            FillTriangle(renderer, a, b, c, depthA, depthB, depthC, color, glyph, depthBuffer, x, y, width, height);
+                Color color = GameColorPalette.Shade(face.Material, face.Shade);
+
+                FillTriangle(renderer, a, b, c, depthA, depthB, depthC, color, glyph,
+                    depthBuffer, glassMask, glassPass, x, y, width, height);
+            }
         }
 
         return depthBuffer;
     }
 
     public static void DrawEdge(
-    ConsoleRenderer renderer, double[] depthBuffer,
+    SpectreConsoleRenderer renderer, double[] depthBuffer,
     Vector2 a, double depthA, Vector2 b, double depthB,
-    int vx, int vy, int vw, int vh, ConsoleColor color)
+    int vx, int vy, int vw, int vh, Color color)
     {
         if (!double.IsFinite(a.X + a.Y + b.X + b.Y)) return;
 
@@ -91,16 +77,18 @@ public class MeshRasterizer
     }
 
     private static void FillTriangle(
-        ConsoleRenderer renderer,
+        SpectreConsoleRenderer renderer,
         Vector2 a,
         Vector2 b,
         Vector2 c,
         double depthA,
         double depthB,
         double depthC,
-        ConsoleColor color,
+        Color color,
         string glyph,
         double[] depthBuffer,
+        bool[] glassMask,
+        bool transparent,
         int viewportX,
         int viewportY,
         int viewportWidth,
@@ -168,6 +156,17 @@ public class MeshRasterizer
                 if (inverseDepth <= depthBuffer[bufferIndex])
                     continue;
 
+                if (transparent)
+                {
+                    // Test against opaque depth, but don't write it, and blend once per pixel.
+                    if (glassMask[bufferIndex]) continue;
+                    glassMask[bufferIndex] = true;
+
+                    Color under = renderer.GetVisibleColor(px, py);
+                    renderer.WriteAt(px, py, glyph, GameColorPalette.Blend(under, color, GameColorPalette.GlassAlpha));
+                    continue;
+                }
+
                 depthBuffer[bufferIndex] = inverseDepth;
 
                 renderer.WriteAt(px, py, glyph, color);
@@ -179,22 +178,5 @@ public class MeshRasterizer
     {
         return (p.X - a.X) * (b.Y - a.Y) -
                (p.Y - a.Y) * (b.X - a.X);
-    }
-
-    private static ConsoleColor GetMaterialColor(PreviewMaterial material)
-    {
-        return material switch
-        {
-            PreviewMaterial.Glass => ConsoleColor.Cyan,
-            PreviewMaterial.RedLiquid => ConsoleColor.Red,
-            PreviewMaterial.BlueLiquid => ConsoleColor.Blue,
-            PreviewMaterial.GreenLiquid => ConsoleColor.Green,
-            PreviewMaterial.Metal => ConsoleColor.Gray,
-            PreviewMaterial.DarkMetal => ConsoleColor.DarkGray,
-            PreviewMaterial.Wood => ConsoleColor.DarkYellow,
-            PreviewMaterial.Cork => ConsoleColor.DarkYellow,
-            PreviewMaterial.Foliage => ConsoleColor.Green,
-            _ => ConsoleColor.White
-        };
     }
 }

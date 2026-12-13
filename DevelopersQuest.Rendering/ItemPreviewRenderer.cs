@@ -1,4 +1,5 @@
 ﻿using DevelopersQuest.Core.Items;
+using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Geometry;
 using DevelopersQuest.Rendering.Terminal;
 
@@ -20,22 +21,21 @@ public class ItemPreviewRenderer
 
     private readonly Camera _camera = new();
 
-    public void Render(ConsoleRenderer renderer, Item item, int x, int y, int width, int height)
+    public void Render(SpectreConsoleRenderer renderer, Item item, int x, int y, int width, int height)
     {
         _wireframeRenderer.Draw(
             renderer,
-            _pineTree,
+            _healthPotion,
             _transform,
             _camera,
             x,
             y,
             width,
-            height - 2,
-            ConsoleTheme.Normal);
+            height - 2);
 
         var itemName = item.Name ?? "Unknown Item";
         var nameX = x + (width - itemName.Length) / 2;
-        renderer.WriteAt(nameX, y + height - 2, itemName, ConsoleTheme.Highlight);
+        renderer.WriteAt(nameX, y + height - 2, itemName, GameColorPalette.Highlight);
     }
 
     public void Update()

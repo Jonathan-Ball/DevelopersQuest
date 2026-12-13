@@ -1,11 +1,13 @@
-﻿namespace DevelopersQuest.Rendering.Geometry;
+﻿using Spectre.Console;
+
+namespace DevelopersQuest.Rendering.Geometry;
 
 public class Mesh
 {
     public IReadOnlyList<Vector3> Vertices { get; }
     public IReadOnlyList<MeshEdge> Edges { get; }
     public IReadOnlyList<MeshFace> Faces { get; }
-    public ConsoleColor? EdgeColor { get; init; }
+    public Color? EdgeColor { get; init; }
     public bool BackfaceCulling { get; init; }
 
     public Mesh(
