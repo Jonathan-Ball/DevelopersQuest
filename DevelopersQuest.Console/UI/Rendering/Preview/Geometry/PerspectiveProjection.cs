@@ -13,7 +13,7 @@ public class PerspectiveProjection
         double y = point.Y - camera.Position.Y;
         double z = point.Z - camera.Position.Z;
 
-        if (z <= camera.NearPlane || z >= camera.FarPlane)
+        if (z < camera.NearPlane || z > camera.FarPlane)
             return new(double.NaN, double.NaN);
 
         double projectedX = (x * focalLength / aspectRatio) / z;

@@ -9,6 +9,8 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
     {
         private readonly PerspectiveProjection _projection = new();
         private readonly MeshRasterizer _rasterizer = new();
+        private static readonly Vector3 _lightDirection = new Vector3(-0.3, 0.6, -0.7).Normalized();
+        private const double _ambient = 0.2;
 
 
         public void Draw(
@@ -42,14 +44,17 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
                 double cosZ = Math.Cos(transform.Rotation.Z);
                 double sinZ = Math.Sin(transform.Rotation.Z);
 
-                double rotatedY = vertex.Y * cosX - vertex.Z * sinX;
-                double rotatedZ = vertex.Y * sinX + vertex.Z * cosX;
-                vertex = new(vertex.X, rotatedY, rotatedZ);
-
+                // Spin (Y) first
                 double rotatedX = vertex.X * cosY + vertex.Z * sinY;
-                rotatedZ = -vertex.X * sinY + vertex.Z * cosY;
+                double rotatedZ = -vertex.X * sinY + vertex.Z * cosY;
                 vertex = new(rotatedX, vertex.Y, rotatedZ);
 
+                // Then tilt (X)
+                double rotatedY = vertex.Y * cosX - vertex.Z * sinX;
+                rotatedZ = vertex.Y * sinX + vertex.Z * cosX;
+                vertex = new(vertex.X, rotatedY, rotatedZ);
+
+                // Z rotation block stays as it is
                 rotatedX = vertex.X * cosZ - vertex.Y * sinZ;
                 rotatedY = vertex.X * sinZ + vertex.Y * cosZ;
                 vertex = new(rotatedX, rotatedY, vertex.Z);
@@ -69,11 +74,29 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
 
             foreach (MeshFace face in mesh.Faces)
             {
-                List<Vector3> polygon = ClipTriangle(
-                    transformedVertices[face.A],
-                    transformedVertices[face.B],
-                    transformedVertices[face.C],
-                    camera);
+                Vector3 a = transformedVertices[face.A];
+                Vector3 b = transformedVertices[face.B];
+                Vector3 c = transformedVertices[face.C];
+
+                // Outward normal for this project's cube winding.
+                Vector3 normal = c.Minus(a).Cross(b.Minus(a)).Normalized();
+                if (normal == new Vector3(0, 0, 0))
+                    continue;                                   // degenerate triangle
+
+                bool facingCamera = normal.Dot(a.Minus(camera.Position)) < 0;
+
+                if (mesh.BackfaceCulling && !facingCamera)
+                    continue;
+
+                // Always shade using the side the camera actually sees, so flat or
+                // inconsistently wound meshes still shade correctly.
+                if (!facingCamera)
+                    normal = normal.Negate();
+
+                double diffuse = Math.Max(0, normal.Dot(_lightDirection));
+                double shade = _ambient + (1 - _ambient) * diffuse;
+
+                List<Vector3> polygon = ClipTriangle(a, b, c, camera);
 
                 if (polygon.Count < 3)
                     continue;
@@ -87,7 +110,8 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
                         startIndex,
                         startIndex + i,
                         startIndex + i + 1,
-                        face.Material));
+                        face.Material,
+                        shade));
                 }
             }
 
@@ -129,36 +153,23 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
             int right = x + width - 1;
             int bottom = y + height - 1;
 
+            double[] depthBuffer = _rasterizer.Draw(renderer, clippedMesh, projectedVertices, vertexDepths, x, y, width, height);
+
             foreach (MeshEdge edge in mesh.Edges)
             {
-                Vector3 startVertex = transformedVertices[edge.Start];
-                Vector3 endVertex = transformedVertices[edge.End];
+                var line = ClipLineDepth(transformedVertices[edge.Start], transformedVertices[edge.End], camera);
+                if (line.Count < 2) continue;
 
-                List<Vector3> clippedLine = ClipLineDepth(
-                    startVertex,
-                    endVertex,
-                    camera);
+                Vector2 s = _projection.Project(line[0], camera, width, height);
+                Vector2 e = _projection.Project(line[1], camera, width, height);
 
-                if (clippedLine.Count < 2)
-                    continue;
+                ConsoleColor edgeColor = mesh.EdgeColor ?? GetEdgeColor(edge.Material, color);
 
-                Vector2 start = _projection.Project(clippedLine[0], camera, width, height);
-                Vector2 end = _projection.Project(clippedLine[1], camera, width, height);
-
-                double x1 = start.X + x;
-                double y1 = start.Y + y;
-                double x2 = end.X + x;
-                double y2 = end.Y + y;
-
-                if (!ClipLine(ref x1, ref y1, ref x2, ref y2, left, top, right, bottom))
-                    continue;
-
-                renderer.DrawLine(
-                    (int)Math.Round(x1),
-                    (int)Math.Round(y1),
-                    (int)Math.Round(x2),
-                    (int)Math.Round(y2),
-                    color);
+                MeshRasterizer.DrawEdge(
+                    renderer, depthBuffer,
+                    new(s.X + x, s.Y + y), line[0].Z - camera.Position.Z,
+                    new(e.X + x, e.Y + y), line[1].Z - camera.Position.Z,
+                    x, y, width, height, edgeColor);
             }
         }
 
@@ -337,5 +348,19 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
 
             return result;
         }
+
+        private static ConsoleColor GetEdgeColor(PreviewMaterial material, ConsoleColor fallback) => material switch
+        {
+            PreviewMaterial.Metal => ConsoleColor.DarkGray,
+            PreviewMaterial.Wood => ConsoleColor.DarkGray,
+            PreviewMaterial.Cork => ConsoleColor.DarkGray,
+            PreviewMaterial.Glass => ConsoleColor.DarkBlue,
+            PreviewMaterial.RedLiquid => ConsoleColor.DarkRed,
+            PreviewMaterial.BlueLiquid => ConsoleColor.DarkBlue,
+            PreviewMaterial.GreenLiquid => ConsoleColor.DarkGreen,
+            PreviewMaterial.DarkMetal => ConsoleColor.Gray,
+            PreviewMaterial.Foliage => ConsoleColor.DarkYellow,
+            _ => fallback
+        };
     }
 }

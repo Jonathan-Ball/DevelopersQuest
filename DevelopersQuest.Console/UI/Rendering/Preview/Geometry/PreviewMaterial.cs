@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace DevelopersQuest.Console.UI.Rendering.Preview
+namespace DevelopersQuest.Console.UI.Rendering.Preview.Geometry
 {
     public enum PreviewMaterial
     {
@@ -12,7 +12,9 @@ namespace DevelopersQuest.Console.UI.Rendering.Preview
         BlueLiquid,
         GreenLiquid,
         Metal,
+        DarkMetal,
         Wood,
-        Cork
+        Cork,
+        Foliage
     }
 }
