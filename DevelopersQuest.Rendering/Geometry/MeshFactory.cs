@@ -2,6 +2,102 @@
 
 public static class MeshFactory
 {
+    public static Mesh CreateSmallHealthVial() => CreateVial(Material.RedLiquid);
+    public static Mesh CreatePoisonVial() => CreateVial(Material.GreenLiquid);
+    public static Mesh CreateManaVial() => CreateVial(Material.BlueLiquid);
+    private static Mesh CreateVial(Material liquidMaterial)
+    {
+        const int segments = 16;
+        const double fillY = -0.10;   // liquid level
+        const double topY = 0.86;     // top of the glass tube
+
+        var b = new MeshBuilder();
+
+        int Ring(double y, double radius, Material edgeMaterial, bool edges = true)
+        {
+            int start = -1;
+            for (int i = 0; i < segments; i++)
+            {
+                double angle = 2 * Math.PI * i / segments;
+                int index = b.AddVertex(new(Math.Cos(angle) * radius, y, Math.Sin(angle) * radius));
+                if (i == 0) start = index;
+            }
+
+            if (edges)
+                for (int i = 0; i < segments; i++)
+                    b.AddEdge(start + i, start + (i + 1) % segments, edgeMaterial);
+
+            return start;
+        }
+
+        void Band(int lower, int upper, Vector3 inside, Material material, Material edgeMaterial, bool edges = true)
+        {
+            for (int i = 0; i < segments; i++)
+            {
+                int next = (i + 1) % segments;
+                b.AddQuad(lower + i, lower + next, upper + next, upper + i, material, inside);
+
+                if (edges && i % 4 == 0)
+                    b.AddEdge(lower + i, upper + i, edgeMaterial);
+            }
+        }
+
+        void Cap(Vector3 center, int ring, Vector3 inside, Material material)
+        {
+            int c = b.AddVertex(center);
+            for (int i = 0; i < segments; i++)
+                b.AddTriangle(c, ring + i, ring + (i + 1) % segments, material, inside);
+        }
+
+        // Liquid body: inset copy of the tube up to the fill level, with a flat surface.
+        (double Y, double Radius)[] liquid =
+        [
+            (-0.96, 0.10), (-0.91, 0.22), (-0.81, 0.30), (-0.66, 0.34), (-0.46, 0.36), (fillY, 0.36)
+        ];
+
+        int[] liquidRings = liquid.Select(p => Ring(p.Y, p.Radius, liquidMaterial, edges: false)).ToArray();
+
+        for (int i = 0; i < liquid.Length - 1; i++)
+            Band(liquidRings[i], liquidRings[i + 1], new(0, (liquid[i].Y + liquid[i + 1].Y) / 2, 0),
+                 liquidMaterial, liquidMaterial, edges: false);
+
+        Cap(new(0, liquid[0].Y, 0), liquidRings[0], new(0, liquid[0].Y + 0.2, 0), liquidMaterial);
+        Cap(new(0, fillY, 0), liquidRings[^1], new(0, fillY - 0.3, 0), liquidMaterial);
+
+        // Glass tube: rounded bottom, straight sides, open top hidden by the cork.
+        (double Y, double Radius)[] glass =
+        [
+            (-1.00, 0.12), (-0.95, 0.28), (-0.85, 0.37), (-0.70, 0.41), (-0.50, 0.42), (topY, 0.42)
+        ];
+
+        int[] glassRings = glass.Select(p => Ring(p.Y, p.Radius, Material.Glass, edges: false)).ToArray();
+
+        for (int i = 0; i < glass.Length - 1; i++)
+            Band(glassRings[i], glassRings[i + 1], new(0, (glass[i].Y + glass[i + 1].Y) / 2, 0),
+                 Material.Glass, Material.Glass, edges: false);
+
+        Cap(new(0, glass[0].Y, 0), glassRings[0], new(0, glass[0].Y + 0.2, 0), Material.Glass);
+
+        // Brass cord ring around the neck
+        int cordLow = Ring(0.60, 0.45, Material.Brass, edges: false);
+        int cordHigh = Ring(0.70, 0.45, Material.Brass, edges: false);
+        Band(cordLow, cordHigh, new(0, 0.65, 0), Material.Brass, Material.Brass, edges: false);
+
+        // Steel collar with a flat top
+        int collarLow = Ring(0.80, 0.47, Material.Steel);
+        int collarHigh = Ring(0.98, 0.47, Material.Steel);
+        int collarInner = Ring(0.98, 0.36, Material.SteelDark);
+        Band(collarLow, collarHigh, new(0, 0.89, 0), Material.Steel, Material.Steel);
+        Band(collarHigh, collarInner, new(0, 0.90, 0), Material.Steel, Material.SteelDark);
+
+        // Cork, flaring slightly towards the top
+        int corkLow = Ring(0.86, 0.34, Material.Cork);
+        int corkTop = Ring(1.30, 0.40, Material.Cork);
+        Band(corkLow, corkTop, new(0, 1.08, 0), Material.Cork, Material.Cork);
+        Cap(new(0, 1.30, 0), corkTop, new(0, 1.1, 0), Material.Cork);
+
+        return b.Build(fitSize: 1.6);
+    }
     public static Mesh CreateCube()
     {
         var b = new MeshBuilder();
@@ -10,7 +106,6 @@ public static class MeshFactory
 
         return b.Build();
     }
-
     public static Mesh CreateIronSword()
     {
         var b = new MeshBuilder();
@@ -37,6 +132,9 @@ public static class MeshFactory
 
         int tip = b.AddVertex(new(0, tipY, 0));
 
+        // Faces 1 and 4 are the flat sides (darker, like a fuller). The rest are the bright bevels.
+        static Material BladeFace(int i) => i is 1 or 4 ? Material.SteelDark : Material.Steel;
+
         for (int r = 0; r < rings.Length - 1; r++)
         {
             Vector3 inside = new(0, (profile[r].Y + profile[r + 1].Y) / 2, 0);
@@ -44,8 +142,11 @@ public static class MeshFactory
             for (int i = 0; i < 6; i++)
             {
                 int next = (i + 1) % 6;
-                b.AddQuad(rings[r][i], rings[r][next], rings[r + 1][next], rings[r + 1][i], Material.Metal, inside);
-                b.AddEdge(rings[r][i], rings[r + 1][i], Material.Metal);
+                b.AddQuad(rings[r][i], rings[r][next], rings[r + 1][next], rings[r + 1][i], BladeFace(i), inside);
+
+                // Edge lines only along the two cutting edges
+                if (i is 0 or 3)
+                    b.AddEdge(rings[r][i], rings[r + 1][i], Material.Steel);
             }
         }
 
@@ -55,22 +156,33 @@ public static class MeshFactory
         for (int i = 0; i < 6; i++)
         {
             int next = (i + 1) % 6;
-            b.AddTriangle(last[i], last[next], tip, Material.Metal, tipInside);
-            b.AddEdge(last[i], tip, Material.Metal);
+            b.AddTriangle(last[i], last[next], tip, BladeFace(i), tipInside);
+
+            if (i is 0 or 3)
+                b.AddEdge(last[i], tip, Material.Steel);
         }
 
         foreach (int[] ring in rings)
             for (int i = 0; i < 6; i++)
-                b.AddEdge(ring[i], ring[(i + 1) % 6], Material.Metal);
+                b.AddEdge(ring[i], ring[(i + 1) % 6], Material.SteelDark);
 
-        // Guard
-        b.AddBox(new(0, -0.10, 0), new(0.50, 0.13, 0.20), Material.DarkMetal, Material.DarkMetal);
+        // Guard: centre block, crossbar and end caps
+        b.AddBox(new(0, -0.10, 0), new(0.16, 0.14, 0.20), Material.Brass, Material.Brass);
+        b.AddBox(new(0, -0.10, 0), new(0.50, 0.08, 0.14), Material.Brass, Material.Brass);
+        b.AddBox(new(-0.50, -0.10, 0), new(0.07, 0.12, 0.17), Material.Brass, Material.Brass);
+        b.AddBox(new(0.50, -0.10, 0), new(0.07, 0.12, 0.17), Material.Brass, Material.Brass);
 
-        // Grip
-        b.AddBox(new(0, -0.58, 0), new(0.09, 0.40, 0.09), Material.Wood, Material.Wood);
+        // Grip: alternating leather wraps
+        for (int i = 0; i < 4; i++)
+        {
+            Material wrap = i % 2 == 0 ? Material.Leather : Material.LeatherDark;
+            b.AddBox(new(0, -0.28 - i * 0.20, 0), new(0.09, 0.10, 0.09), wrap, wrap);
+        }
 
-        // Pommel
-        b.AddBox(new(0, -1.10, 0), new(0.22, 0.19, 0.22), Material.DarkMetal, Material.DarkMetal);
+        // Pommel with a gem on each broad side
+        b.AddBox(new(0, -1.10, 0), new(0.20, 0.17, 0.20), Material.Brass, Material.Brass);
+        b.AddBox(new(0, -1.10, -0.20), new(0.08, 0.08, 0.05), Material.RedGem, Material.RedGem);
+        b.AddBox(new(0, -1.10, 0.20), new(0.08, 0.08, 0.05), Material.RedGem, Material.RedGem);
 
         return b.Build(fitSize: 3.0);
     }
@@ -266,11 +378,11 @@ public static class MeshFactory
             .ToList();
         liquid.Add((fillY, RadiusAt(fillY) - wall));
 
-        int[] liquidRings = liquid.Select(p => Ring(p.Y, p.Radius, Material.RedLiquid)).ToArray();
+        int[] liquidRings = liquid.Select(p => Ring(p.Y, p.Radius, Material.RedLiquid, edges: false)).ToArray();
 
         for (int i = 0; i < liquid.Count - 1; i++)
             Band(liquidRings[i], liquidRings[i + 1], new(0, (liquid[i].Y + liquid[i + 1].Y) / 2, 0),
-                 Material.RedLiquid, Material.RedLiquid);
+                 Material.RedLiquid, Material.RedLiquid, edges: false);
 
         Cap(new(0, liquid[0].Y, 0), liquidRings[0], new(0, liquid[0].Y + 0.2, 0), Material.RedLiquid);
         Cap(new(0, fillY, 0), liquidRings[^1], new(0, fillY - 0.3, 0),  Material.RedLiquid);

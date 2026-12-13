@@ -10,6 +10,8 @@ namespace DevelopersQuest.Rendering
 {
     public class WireframeRenderer
     {
+        private PixelBuffer? _buffer;
+        private const int Samples = 8;   // 4 or 8 coverage samples per pixel
         private readonly PerspectiveProjection _projection = new();
         private readonly MeshRasterizer _rasterizer = new();
         private static readonly Vector3 _lightDirection = new Vector3(-0.3, 0.6, -0.7).Normalized();
@@ -27,6 +29,14 @@ namespace DevelopersQuest.Rendering
             int height)
         {
             Vector3[] transformedVertices = new Vector3[mesh.Vertices.Count];
+
+            int pixelWidth = width;
+            int pixelHeight = height * 2;   // two pixels per cell for half-blocks
+
+            if (_buffer == null || _buffer.Width != pixelWidth || _buffer.Height != pixelHeight)
+                _buffer = new PixelBuffer(pixelWidth, pixelHeight, Samples);
+            else
+                _buffer.Clear();
 
             for (int i = 0; i < mesh.Vertices.Count; i++)
             {
@@ -124,45 +134,32 @@ namespace DevelopersQuest.Rendering
             {
                 Vector3 vertex = clippedVertices[i];
 
-                Vector2 projected = _projection.Project(vertex, camera, width, height);
-
-                projectedVertices[i] = new Vector2(
-                    projected.X + x,
-                    projected.Y + y);
-
+                // Buffer-local pixel coordinates: no x/y offset here, Resolve places it on screen.
+                projectedVertices[i] = _projection.Project(vertex, camera, pixelWidth, pixelHeight);
                 vertexDepths[i] = vertex.Z - camera.Position.Z;
             }
 
+            Mesh clippedMesh = new(clippedVertices, clippedEdges, clippedFaces);
 
-            Mesh clippedMesh = new(
-                clippedVertices,
-                clippedEdges,
-                clippedFaces);
-
-            // Draw original mesh edges.
-            int left = x;
-            int top = y;
-            int right = x + width - 1;
-            int bottom = y + height - 1;
-
-            double[] depthBuffer = _rasterizer.Draw(renderer, clippedMesh, projectedVertices, vertexDepths, x, y, width, height);
+            _rasterizer.Draw(_buffer, clippedMesh, projectedVertices, vertexDepths);
 
             foreach (MeshEdge edge in mesh.Edges)
             {
                 var line = ClipLineDepth(transformedVertices[edge.Start], transformedVertices[edge.End], camera);
                 if (line.Count < 2) continue;
 
-                Vector2 s = _projection.Project(line[0], camera, width, height);
-                Vector2 e = _projection.Project(line[1], camera, width, height);
+                Vector2 s = _projection.Project(line[0], camera, pixelWidth, pixelHeight);
+                Vector2 e = _projection.Project(line[1], camera, pixelWidth, pixelHeight);
 
                 Color edgeColor = mesh.EdgeColor ?? GameColorPalette.Edge(edge.Material);
 
-                MeshRasterizer.DrawEdge(
-                    renderer, depthBuffer,
-                    new(s.X + x, s.Y + y), line[0].Z - camera.Position.Z,
-                    new(e.X + x, e.Y + y), line[1].Z - camera.Position.Z,
-                    x, y, width, height, edgeColor);
+                MeshRasterizer.DrawEdge(_buffer,
+                                        s, line[0].Z - camera.Position.Z,
+                                        e, line[1].Z - camera.Position.Z,
+                                        edgeColor);
             }
+
+            _buffer.Resolve(renderer, x, y, width, height);
         }
 
 

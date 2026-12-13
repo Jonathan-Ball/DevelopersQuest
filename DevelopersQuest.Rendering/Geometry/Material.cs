@@ -15,6 +15,15 @@ namespace DevelopersQuest.Rendering.Geometry
         DarkMetal,
         Wood,
         Cork,
-        Foliage
+        Foliage,
+        Steel,
+        SteelDark,
+        Brass,
+        Leather,
+        LeatherDark,
+        RedGem,
+        GreenGem,
+        BlueGem,
+        AmberGem
     }
 }

@@ -4,7 +4,7 @@ public class PerspectiveProjection
 {
     public Vector2 Project(Vector3 point, Camera camera, int width, int height)
     {
-        const double characterAspectRatio = 0.5;
+        const double characterAspectRatio = 1.0;   // was 0.5
         double aspectRatio = ((double)width / height) * characterAspectRatio;
         double fovRadians = camera.FieldOfView * Math.PI / 180;
         double focalLength = 1 / Math.Tan(fovRadians / 2);

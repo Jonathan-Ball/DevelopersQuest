@@ -9,42 +9,45 @@ public readonly record struct MaterialColors(Color Lit, Color Shadow, Color Edge
 
 public static class GameColorPalette
 {
-    private static Color C(byte r, byte g, byte b) => new(r, g, b);
-
     // Primary
-    public static readonly Color Primary = C(184, 134, 11);
-    public static readonly Color Heading = C(255, 215, 0);
-    public static readonly Color Accent = C(184, 134, 11);
+    public static readonly Color Primary = CreateColor(176, 136, 82);   // #B08852 warm tan-brown
+    public static readonly Color Heading = CreateColor(232, 216, 168);          // #E8D8A8 aged parchment
+    public static readonly Color Accent = CreateColor(176, 136, 82);
+
+
 
     // Text
-    public static readonly Color Normal = C(192, 192, 192);
-    public static readonly Color Highlight = C(255, 255, 255);
-    public static readonly Color Secondary = C(128, 128, 128);
+    public static readonly Color Normal = Color.Silver;             // 192,192,192
+    public static readonly Color Highlight = CreateColor(245, 235, 200);        // #F5EBC8 light parchment for selected text
+    public static readonly Color Secondary = Color.Grey;            // 128,128,128
 
     // Status
-    public static readonly Color Success = C(60, 200, 80);
-    public static readonly Color Danger = C(220, 50, 47);
-    public static readonly Color Warning = C(184, 134, 11);
+    public static readonly Color Success = CreateColor(60, 200, 80);          // custom: nothing named is close
+    public static readonly Color Danger = Color.Red3_1;             // 215,0,0
+    public static readonly Color Warning = Color.DarkGoldenrod;
 
     // RPG
-    public static readonly Color Health = C(220, 50, 47);
-    public static readonly Color Mana = C(0, 200, 220);
-    public static readonly Color Experience = C(255, 215, 0);
-    public static readonly Color Equipment = C(0, 139, 139);
-    public static readonly Color Bonus = C(60, 200, 80);
-    public static readonly Color Negative = C(139, 0, 0);
-    public static readonly Color Legendary = C(160, 60, 200);
+    public static readonly Color Health = Color.Red3_1;
+    public static readonly Color Mana = Color.DarkTurquoise;        // 0,215,215
+    public static readonly Color Experience = Color.Gold1;
+    public static readonly Color Equipment = Color.Turquoise4;      // 0,135,135
+    public static readonly Color Bonus = CreateColor(60, 200, 80);
+    public static readonly Color Negative = Color.DarkRed_1;        // 135,0,0
+    public static readonly Color Legendary = CreateColor(160, 60, 200);       // custom purple
 
     // Layout
-    public static readonly Color Border = C(255, 255, 255);
-    public static readonly Color SelectedBorder = C(255, 215, 0);
-    public static readonly Color Background = C(0, 0, 0);
+    public static readonly Color Border = Color.White;
+    public static readonly Color SelectedBorder = CreateColor(222, 196, 140);   // #DEC48C slightly darker, so selected frames stand out
+    public static readonly Color Background = Color.Black;
 
-    public static readonly Color SelectionBackground = C(60, 50, 10);
+    public static readonly Color SelectionBackground = CreateColor(60, 50, 10);   // custom dark gold, no named equivalent
 
+    
     public const double GlassAlpha = 0.35;
 
     public static bool IsTransparent(Material material) => material == Material.Glass;
+    private static Color CreateColor(byte r, byte g, byte b) => new(r, g, b);
+
 
     public static Color Blend(Color under, Color over, double alpha)
     {
@@ -55,22 +58,40 @@ public static class GameColorPalette
 
     private static readonly Dictionary<Material, MaterialColors> Materials = new()
     {
-        [Material.Glass] = new(C(204, 255, 255), C(0, 139, 139), C(0, 0, 139)),
-        [Material.RedLiquid] = new(C(220, 50, 47), C(139, 0, 0), C(139, 0, 0)),
-        [Material.BlueLiquid] = new(C(50, 90, 230), C(0, 0, 139), C(0, 0, 139)),
-        [Material.GreenLiquid] = new(C(60, 200, 80), C(0, 100, 0), C(0, 100, 0)),
-        [Material.Metal] = new(C(255, 255, 255), C(192, 192, 192), C(128, 128, 128)),
-        [Material.DarkMetal] = new(C(0, 139, 139), C(128, 128, 128), C(192, 192, 192)),
-        [Material.Wood] = new(C(184, 134, 11), C(139, 0, 0), C(128, 128, 128)),
-        [Material.Cork] = new(C(184, 134, 11), C(139, 0, 0), C(128, 128, 128)),
-        [Material.Foliage] = new(C(60, 200, 80), C(0, 100, 0), C(184, 134, 11)),
+        [Material.Glass] = new(Color.LightCyan1, CreateColor(150, 200, 205), Color.DarkBlue),
+        [Material.RedLiquid] = new(CreateColor(120, 0, 12), CreateColor(90, 0, 8), CreateColor(110, 0, 10)),
+        [Material.BlueLiquid] = new(CreateColor(50, 90, 230), Color.DarkBlue, Color.DarkBlue),
+        [Material.GreenLiquid] = new(CreateColor(60, 200, 80), Color.DarkGreen, Color.DarkGreen),
+        [Material.Metal] = new(Color.White, Color.Silver, Color.Grey),
+        [Material.DarkMetal] = new(Color.Turquoise4, Color.Grey, Color.Silver),
+        [Material.Wood] = new(Color.DarkGoldenrod, Color.DarkRed_1, Color.Grey),
+        [Material.Cork] = new(CreateColor(190, 150, 95), CreateColor(120, 85, 50), CreateColor(80, 55, 30)),
+        [Material.Foliage] = new(CreateColor(60, 200, 80), Color.DarkGreen, Color.DarkGoldenrod),
+        [Material.Steel] = new(CreateColor(225, 232, 240), CreateColor(140, 150, 165), CreateColor(90, 100, 115)),
+        [Material.SteelDark] = new(CreateColor(170, 180, 195), CreateColor(95, 105, 120), CreateColor(70, 78, 90)),
+        [Material.Brass] = new(CreateColor(214, 170, 70), CreateColor(140, 100, 35), CreateColor(100, 70, 25)),
+        [Material.Leather] = new(CreateColor(130, 85, 50), CreateColor(80, 50, 30), CreateColor(50, 30, 20)),
+        [Material.LeatherDark] = new(CreateColor(95, 60, 35), CreateColor(60, 38, 22), CreateColor(40, 25, 15)),
+        [Material.RedGem] = new(CreateColor(220, 40, 70), CreateColor(130, 15, 40), CreateColor(90, 10, 30)),
+        [Material.GreenGem] = new(CreateColor(60, 220, 120), CreateColor(20, 130, 70), CreateColor(10, 85, 45)),
+        [Material.BlueGem] = new(CreateColor(70, 130, 240), CreateColor(30, 70, 160), CreateColor(20, 45, 110)),
+        [Material.AmberGem] = new(CreateColor(255, 190, 50), CreateColor(180, 110, 20), CreateColor(120, 70, 10)),
     };
 
-    private static readonly MaterialColors DefaultMaterial = new(C(255, 255, 255), C(128, 128, 128), C(192, 192, 192));
+    private static readonly MaterialColors DefaultMaterial = new(Color.White, Color.Grey, Color.Silver);
 
-    public static MaterialColors ForMaterial(Material material) => Materials.TryGetValue(material, out var colors) ? colors : DefaultMaterial;
+    public static MaterialColors ForMaterial(Material material) =>
+        Materials.TryGetValue(material, out var colors) ? colors : DefaultMaterial;
 
-    public static Color Shade(Material material, double shade) => shade >= 0.55 ? ForMaterial(material).Lit : ForMaterial(material).Shadow;
+    public static Color Shade(Material material, double shade)
+    {
+        var colors = ForMaterial(material);
+
+        // shade runs from _ambient (0.2) to 1.0. Remap that to 0..1 so the full range is used.
+        double t = Math.Clamp((shade - 0.2) / 0.8, 0, 1);
+
+        return Blend(colors.Shadow, colors.Lit, t);
+    }
 
     public static Color Edge(Material material) => ForMaterial(material).Edge;
 }
