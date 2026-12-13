@@ -1,6 +1,6 @@
 ﻿using DevelopersQuest.Console;
-using DevelopersQuest.Console.UI.Rendering;
 using DevelopersQuest.Infrastructure.Persistence;
+using DevelopersQuest.Rendering.Terminal;
 
 System.Console.WindowWidth = ConsoleLayout.Width;
 System.Console.WindowHeight = ConsoleLayout.Height;

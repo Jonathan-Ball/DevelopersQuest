@@ -1,8 +1,6 @@
 ﻿using DevelopersQuest.Console.UI.Core;
-using DevelopersQuest.Console.UI.Rendering;
-using DevelopersQuest.Console.UI.Rendering.Preview;
-using DevelopersQuest.Console.UI.Screens.CharacterInventory;
 using DevelopersQuest.Core.Items;
+using DevelopersQuest.Rendering;
 using DevelopersQuest.Rendering.Terminal;
 
 namespace DevelopersQuest.Console.UI.Screens.ItemInspectionOverlay;

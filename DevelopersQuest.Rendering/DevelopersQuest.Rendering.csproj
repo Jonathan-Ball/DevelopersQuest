@@ -10,4 +10,8 @@
     <Folder Include="Engine\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DevelopersQuest.Core\DevelopersQuest.Core.csproj" />
+  </ItemGroup>
+
 </Project>

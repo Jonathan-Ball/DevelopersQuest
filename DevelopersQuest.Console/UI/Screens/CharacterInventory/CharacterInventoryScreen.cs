@@ -1,13 +1,13 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
-using DevelopersQuest.Console.UI.Rendering;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Core.Items;
 using DevelopersQuest.Core.Items.Consumables;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
+using DevelopersQuest.Rendering.Terminal;
 
 namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
 {
@@ -46,6 +46,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             //_equipmentNavigation = new NavigationController<EquipmentItem>(attributeItems);
             _inventoryNavigation = new NavigationController<InventoryItem>(inventoryItems);
         }
+        
         private void MoveToPreviousPanel()
         {
             if (_selectedPanel > InventoryPanel.Attributes)

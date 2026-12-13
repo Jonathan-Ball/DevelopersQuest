@@ -1,12 +1,7 @@
 ﻿using DevelopersQuest.Console.UI.Core;
-using DevelopersQuest.Console.UI.Enums;
 using DevelopersQuest.Console.UI.Navigation;
-using DevelopersQuest.Console.UI.Rendering;
-using DevelopersQuest.Console.UI.Screens.CharacterCreation;
 using DevelopersQuest.Core.Character;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using DevelopersQuest.Rendering.Terminal;
 
 namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
 {

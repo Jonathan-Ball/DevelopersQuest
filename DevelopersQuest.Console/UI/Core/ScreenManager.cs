@@ -1,8 +1,4 @@
-﻿using DevelopersQuest.Console.UI.Rendering;
-using DevelopersQuest.Rendering.Terminal;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using DevelopersQuest.Rendering.Terminal;
 
 namespace DevelopersQuest.Console.UI.Core
 {
