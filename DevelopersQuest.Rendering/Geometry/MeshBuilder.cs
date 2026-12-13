@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Console.UI.Rendering.Preview.Geometry
+﻿namespace DevelopersQuest.Rendering.Geometry
 {
     public class MeshBuilder
     {

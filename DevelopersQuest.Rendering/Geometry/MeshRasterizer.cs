@@ -1,4 +1,6 @@
-﻿namespace DevelopersQuest.Console.UI.Rendering.Preview.Geometry;
+﻿using DevelopersQuest.Rendering.Terminal;
+
+namespace DevelopersQuest.Rendering.Geometry;
 
 public class MeshRasterizer
 {

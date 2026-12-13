@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace DevelopersQuest.Console.UI.Rendering.Preview.Geometry
+namespace DevelopersQuest.Rendering.Geometry
 {
     public enum PreviewMaterial
     {

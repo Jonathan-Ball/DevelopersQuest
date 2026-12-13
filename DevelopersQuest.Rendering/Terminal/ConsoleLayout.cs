@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Console.UI.Rendering
+﻿namespace DevelopersQuest.Rendering.Terminal
 {
     public static class ConsoleLayout
     {

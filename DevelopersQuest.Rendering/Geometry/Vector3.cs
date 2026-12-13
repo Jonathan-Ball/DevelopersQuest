@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Console.UI.Rendering.Preview.Geometry;
+﻿namespace DevelopersQuest.Rendering.Geometry;
 
 public readonly record struct Vector3(double X, double Y, double Z);
 public static class Vector3Extensions

@@ -1,3 +1,3 @@
-﻿namespace DevelopersQuest.Console.UI.Rendering.Preview.Geometry;
+﻿namespace DevelopersQuest.Rendering.Geometry;
 
 public readonly record struct MeshEdge(int Start, int End, PreviewMaterial Material);

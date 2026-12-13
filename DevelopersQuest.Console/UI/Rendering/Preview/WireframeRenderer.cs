@@ -1,4 +1,5 @@
-﻿using DevelopersQuest.Console.UI.Rendering.Preview.Geometry;
+﻿using DevelopersQuest.Rendering.Geometry;
+using DevelopersQuest.Rendering.Terminal;
 using System;
 using System.Collections.Generic;
 using System.Text;
