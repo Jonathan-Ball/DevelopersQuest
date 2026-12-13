@@ -1,4 +1,6 @@
-﻿namespace DevelopersQuest.Rendering.Geometry;
+﻿using System.Net.NetworkInformation;
+
+namespace DevelopersQuest.Rendering.Geometry;
 
 public static class MeshFactory
 {
@@ -111,13 +113,16 @@ public static class MeshFactory
         var b = new MeshBuilder();
 
         // Blade: hexagonal cross-section. (y, half-width, half-thickness)
+        // Straight, swells near the tip, pinches in, then runs to the point.
         (double Y, double HalfWidth, double HalfThickness)[] profile =
         [
-            (-0.10, 0.26, 0.08),
-        ( 2.10, 0.26, 0.08),
-        ( 2.60, 0.15, 0.05)
+            (-0.10, 0.19, 0.07),   // base at the guard
+        ( 1.95, 0.19, 0.07),   // end of the straight section
+        ( 2.35, 0.25, 0.08),   // swell
+        ( 2.75, 0.17, 0.06),   // pinch
+        ( 3.15, 0.14, 0.045)   // start of the point
         ];
-        const double tipY = 3.00;
+        const double tipY = 3.65;
         const double bevel = 0.5;
 
         int[][] rings = profile.Select(p => new[]
@@ -132,7 +137,88 @@ public static class MeshFactory
 
         int tip = b.AddVertex(new(0, tipY, 0));
 
-        // Faces 1 and 4 are the flat sides (darker, like a fuller). The rest are the bright bevels.
+        // Faces 1 and 4 are the flat sides (darker, pitted). The rest are the lighter bevels.
+        static Material BladeFace(int i) => i is 1 or 4 ? Material.IronDark : Material.Iron;
+
+        for (int r = 0; r < rings.Length - 1; r++)
+        {
+            Vector3 inside = new(0, (profile[r].Y + profile[r + 1].Y) / 2, 0);
+
+            for (int i = 0; i < 6; i++)
+            {
+                int next = (i + 1) % 6;
+                b.AddQuad(rings[r][i], rings[r][next], rings[r + 1][next], rings[r + 1][i], BladeFace(i), inside);
+
+                // Edge lines only along the two cutting edges
+                if (i is 0 or 3)
+                    b.AddEdge(rings[r][i], rings[r + 1][i], Material.Iron);
+            }
+        }
+
+        int[] last = rings[^1];
+        Vector3 tipInside = new(0, (profile[^1].Y + tipY) / 2, 0);
+
+        for (int i = 0; i < 6; i++)
+        {
+            int next = (i + 1) % 6;
+            b.AddTriangle(last[i], last[next], tip, BladeFace(i), tipInside);
+
+            if (i is 0 or 3)
+                b.AddEdge(last[i], tip, Material.Iron);
+        }
+
+        // Guard: centre boss with arms that step down and flare at the ends
+        b.AddBox(new(0, -0.10, 0), new(0.14, 0.16, 0.17), Material.IronDark, Material.IronDark);
+
+        foreach (int side in new[] { -1, 1 })
+        {
+            b.AddBox(new(side * 0.32, -0.10, 0), new(0.20, 0.07, 0.12), Material.Iron, Material.IronDark);
+            b.AddBox(new(side * 0.54, -0.18, 0), new(0.11, 0.07, 0.12), Material.Iron, Material.IronDark);
+            b.AddBox(new(side * 0.68, -0.28, 0), new(0.06, 0.14, 0.13), Material.IronDark, Material.IronDark);
+        }
+
+        // Grip: short, wrapped in alternating leather
+        for (int i = 0; i < 3; i++)
+        {
+            Material wrap = i % 2 == 0 ? Material.Leather : Material.LeatherDark;
+            b.AddBox(new(0, -0.34 - i * 0.17, 0), new(0.085, 0.085, 0.085), wrap, wrap);
+        }
+
+        // Pommel: wide disc over a smaller cap
+        b.AddBox(new(0, -0.90, 0), new(0.15, 0.06, 0.15), Material.Iron, Material.IronDark);
+        b.AddBox(new(0, -1.03, 0), new(0.19, 0.08, 0.19), Material.IronDark, Material.IronDark);
+
+        return b.Build(fitSize: 3.2);
+    }
+    public static Mesh CreateSteelSword()
+    {
+        const int segments = 12;
+        var b = new MeshBuilder();
+
+        // Blade: hexagonal cross-section that tapers the whole way. (y, half-width, half-thickness)
+        (double Y, double HalfWidth, double HalfThickness)[] profile =
+        [
+            (-0.10, 0.25, 0.075),   // base at the guard
+        ( 1.00, 0.22, 0.070),
+        ( 2.00, 0.18, 0.062),
+        ( 2.90, 0.11, 0.045)
+        ];
+        const double tipY = 3.55;
+        const double bevel = 0.5;
+
+        int[][] rings = profile.Select(p => new[]
+        {
+        b.AddVertex(new(-p.HalfWidth, p.Y, 0)),
+        b.AddVertex(new(-p.HalfWidth * bevel, p.Y, -p.HalfThickness)),
+        b.AddVertex(new( p.HalfWidth * bevel, p.Y, -p.HalfThickness)),
+        b.AddVertex(new( p.HalfWidth, p.Y, 0)),
+        b.AddVertex(new( p.HalfWidth * bevel, p.Y,  p.HalfThickness)),
+        b.AddVertex(new(-p.HalfWidth * bevel, p.Y,  p.HalfThickness))
+    }).ToArray();
+
+        int tip = b.AddVertex(new(0, tipY, 0));
+
+        // Faces 1 and 4 are the flat sides (darker fuller). The rest are the bright bevels.
         static Material BladeFace(int i) => i is 1 or 4 ? Material.SteelDark : Material.Steel;
 
         for (int r = 0; r < rings.Length - 1; r++)
@@ -162,37 +248,69 @@ public static class MeshFactory
                 b.AddEdge(last[i], tip, Material.Steel);
         }
 
-        foreach (int[] ring in rings)
-            for (int i = 0; i < 6; i++)
-                b.AddEdge(ring[i], ring[(i + 1) % 6], Material.SteelDark);
-
-        // Guard: centre block, crossbar and end caps
-        b.AddBox(new(0, -0.10, 0), new(0.16, 0.14, 0.20), Material.Brass, Material.Brass);
-        b.AddBox(new(0, -0.10, 0), new(0.50, 0.08, 0.14), Material.Brass, Material.Brass);
-        b.AddBox(new(-0.50, -0.10, 0), new(0.07, 0.12, 0.17), Material.Brass, Material.Brass);
-        b.AddBox(new(0.50, -0.10, 0), new(0.07, 0.12, 0.17), Material.Brass, Material.Brass);
-
-        // Grip: alternating leather wraps
-        for (int i = 0; i < 4; i++)
+        // Solid cylinder along Y, used for the grip, rings and pommel.
+        void Cylinder(double y0, double y1, double radius, Material material)
         {
-            Material wrap = i % 2 == 0 ? Material.Leather : Material.LeatherDark;
-            b.AddBox(new(0, -0.28 - i * 0.20, 0), new(0.09, 0.10, 0.09), wrap, wrap);
+            int Ring(double y)
+            {
+                int start = -1;
+                for (int i = 0; i < segments; i++)
+                {
+                    double angle = 2 * Math.PI * i / segments;
+                    int index = b.AddVertex(new(Math.Cos(angle) * radius, y, Math.Sin(angle) * radius));
+                    if (i == 0) start = index;
+                }
+                return start;
+            }
+
+            int low = Ring(y0), high = Ring(y1);
+            Vector3 inside = new(0, (y0 + y1) / 2, 0);
+
+            for (int i = 0; i < segments; i++)
+            {
+                int next = (i + 1) % segments;
+                b.AddQuad(low + i, low + next, high + next, high + i, material, inside);
+            }
+
+            int bottom = b.AddVertex(new(0, y0, 0));
+            int top = b.AddVertex(new(0, y1, 0));
+
+            for (int i = 0; i < segments; i++)
+            {
+                int next = (i + 1) % segments;
+                b.AddTriangle(bottom, low + i, low + next, material, inside);
+                b.AddTriangle(top, high + i, high + next, material, inside);
+            }
         }
 
-        // Pommel with a gem on each broad side
-        b.AddBox(new(0, -1.10, 0), new(0.20, 0.17, 0.20), Material.Brass, Material.Brass);
-        b.AddBox(new(0, -1.10, -0.20), new(0.08, 0.08, 0.05), Material.RedGem, Material.RedGem);
-        b.AddBox(new(0, -1.10, 0.20), new(0.08, 0.08, 0.05), Material.RedGem, Material.RedGem);
+        // Guard: slim crossbar with tips that curve up towards the blade
+        b.AddBox(new(0, -0.10, 0), new(0.13, 0.13, 0.15), Material.Steel, Material.SteelDark);
+        b.AddBox(new(0, -0.14, 0), new(0.46, 0.05, 0.09), Material.SteelDark, Material.SteelDark);
 
-        return b.Build(fitSize: 3.0);
+        foreach (int side in new[] { -1, 1 })
+        {
+            b.AddBox(new(side * 0.50, -0.10, 0), new(0.07, 0.08, 0.08), Material.Steel, Material.SteelDark);
+            b.AddBox(new(side * 0.55, -0.01, 0), new(0.05, 0.09, 0.07), Material.Steel, Material.SteelDark);
+        }
+
+        // Grip: leather with a steel ring at each end and one in the middle
+        Cylinder(-0.86, -0.24, 0.075, Material.Leather);
+        Cylinder(-0.30, -0.24, 0.10, Material.SteelDark);
+        Cylinder(-0.58, -0.52, 0.095, Material.SteelDark);
+        Cylinder(-0.86, -0.80, 0.10, Material.SteelDark);
+
+        // Pommel: round disc with a darker boss underneath
+        Cylinder(-1.00, -0.86, 0.21, Material.Steel);
+        Cylinder(-1.08, -1.00, 0.10, Material.SteelDark);
+
+        return b.Build(fitSize: 3.2);
     }
     public static Mesh CreateIronHelmet()
     {
-        const int segments = 16;
-
+        const int segments = 24;
         var b = new MeshBuilder();
 
-        int Ring(double y, double radius, Material edgeMaterial)
+        int Ring(double y, double radius)
         {
             int start = -1;
             for (int i = 0; i < segments; i++)
@@ -201,30 +319,7 @@ public static class MeshFactory
                 int index = b.AddVertex(new(Math.Cos(angle) * radius, y, Math.Sin(angle) * radius));
                 if (i == 0) start = index;
             }
-
-            for (int i = 0; i < segments; i++)
-                b.AddEdge(start + i, start + (i + 1) % segments, edgeMaterial);
-
             return start;
-        }
-
-        void Band(int lower, int upper, Vector3 inside, Material material, Material edgeMaterial)
-        {
-            for (int i = 0; i < segments; i++)
-            {
-                int next = (i + 1) % segments;
-                b.AddQuad(lower + i, lower + next, upper + next, upper + i, material, inside);
-
-                if (i % 4 == 0)
-                    b.AddEdge(lower + i, upper + i, edgeMaterial);
-            }
-        }
-
-        void Cap(Vector3 center, int ring, Vector3 inside, Material material)
-        {
-            int c = b.AddVertex(center);
-            for (int i = 0; i < segments; i++)
-                b.AddTriangle(c, ring + i, ring + (i + 1) % segments, material, inside);
         }
 
         // Extrudes a convex polygon between a front and back copy (fan from vertex 0).
@@ -245,67 +340,81 @@ public static class MeshFactory
                 int next = (i + 1) % n;
                 b.AddQuad(f[i], f[next], k[next], k[i], material, inside);
                 b.AddEdge(f[i], f[next], edgeMaterial);
-                b.AddEdge(k[i], k[next], edgeMaterial);
-                b.AddEdge(f[i], k[i], edgeMaterial);
             }
         }
 
-        // Brow band (wraps the head, dark)
-        int bandBottom = Ring(-0.35, 1.00, Material.DarkMetal);
-        int bandTop = Ring(0.05, 1.00, Material.DarkMetal);
-        Band(bandBottom, bandTop, new(0, -0.1, 0), Material.DarkMetal, Material.DarkMetal);
-
-        // Dome: egg-shaped, narrower than the band so the band stands proud
-        (double Y, double Radius)[] dome =
+        // Skull profile: (y, radius). Fullest around the brow, closing to a rounded point.
+        (double Y, double Radius)[] profile =
         [
-            (0.05, 0.88),
-        (0.45, 0.85),
-        (0.85, 0.72),
-        (1.20, 0.48),
-        (1.48, 0.22)
+            (-1.30, 0.80),
+        (-0.90, 0.86),
+        (-0.40, 0.92),
+        ( 0.10, 0.95),
+        ( 0.55, 0.90),
+        ( 0.95, 0.76),
+        ( 1.30, 0.52),
+        ( 1.55, 0.26)
         ];
 
-        int[] rings = dome.Select(p => Ring(p.Y, p.Radius, Material.Metal)).ToArray();
+        int[] rings = profile.Select(p => Ring(p.Y, p.Radius)).ToArray();
 
-        // Flat ledge between the band top and the dome base
-        Band(bandTop, rings[0], new(0, -0.2, 0), Material.DarkMetal, Material.DarkMetal);
-
-        for (int i = 0; i < dome.Length - 1; i++)
+        // Front of the helmet faces -Z, which is vertex index 18 of 24.
+        // Bands 0-1 (chin to cheek) get a narrow opening, bands 2-3 (eyes) a wide one.
+        // Band 4 and above are closed, which forms the brow.
+        static (int First, int Last)? Opening(int band) => band switch
         {
-            double midY = (dome[i].Y + dome[i + 1].Y) / 2;
-            Band(rings[i], rings[i + 1], new(0, midY, 0), Material.Metal, Material.Metal);
+            <= 1 => (16, 19),
+            <= 3 => (15, 20),
+            _ => null
+        };
+
+        for (int k = 0; k < profile.Length - 1; k++)
+        {
+            Vector3 inside = new(0, (profile[k].Y + profile[k + 1].Y) / 2, 0);
+            var opening = Opening(k);
+
+            for (int i = 0; i < segments; i++)
+            {
+                if (opening is { } o && i >= o.First && i <= o.Last)
+                    continue;
+
+                int next = (i + 1) % segments;
+                b.AddQuad(rings[k] + i, rings[k] + next, rings[k + 1] + next, rings[k + 1] + i,
+                          k <= 0 ? Material.IronDark : Material.Iron, inside);
+            }
+
+            // Rim lines up both sides of the opening
+            if (opening is { } r)
+            {
+                b.AddEdge(rings[k] + r.First, rings[k + 1] + r.First, Material.Metal);
+                b.AddEdge(rings[k] + r.Last + 1, rings[k + 1] + r.Last + 1, Material.Metal);
+            }
         }
 
-        Cap(new(0, 1.72, 0), rings[^1], new(0, 1.0, 0), Material.Metal);
+        // Rim along the brow (top of the opening) and the step where the opening narrows
+        for (int i = 15; i <= 20; i++)
+            b.AddEdge(rings[4] + i, rings[4] + i + 1, Material.Metal);
 
-        // Crest: tall fin along the top, front to back. Points are (z, y).
-        (double Z, double Y)[] fin = [(-0.60, 0.90), (-0.15, 1.95), (0.25, 1.85), (0.65, 0.80)];
+        b.AddEdge(rings[2] + 15, rings[2] + 16, Material.Metal);
+        b.AddEdge(rings[2] + 20, rings[2] + 21, Material.Metal);
+
+        // Top cap
+        int capTip = b.AddVertex(new(0, 1.68, 0));
+        for (int i = 0; i < segments; i++)
+            b.AddTriangle(capTip, rings[^1] + i, rings[^1] + (i + 1) % segments, Material.Iron, new(0, 1.2, 0));
+
+        // Low ridge along the top, front to back. Points are (z, y).
+        (double Z, double Y)[] ridge = [(-0.55, 1.15), (-0.30, 1.50), (0.10, 1.72), (0.55, 1.35), (0.82, 0.75)];
         Slab(
-            fin.Select(p => new Vector3(-0.08, p.Y, p.Z)).ToArray(),
-            fin.Select(p => new Vector3(0.08, p.Y, p.Z)).ToArray(),
-            Material.DarkMetal, Material.DarkMetal, new(0, 1.4, 0));
+            ridge.Select(p => new Vector3(-0.045, p.Y, p.Z)).ToArray(),
+            ridge.Select(p => new Vector3(0.045, p.Y, p.Z)).ToArray(),
+            Material.IronDark, Material.IronDark, new(0, 1.2, 0));
 
-        // Face: the front of the helmet faces -Z, towards the camera.
-
-        // Nose bar between the eye openings
-        b.AddBox(new(0, -0.62, -1.02), new(0.09, 0.30, 0.07), Material.DarkMetal, Material.DarkMetal);
-
-        // Side bars framing the outside of the eye openings
-        b.AddBox(new(-0.82, -0.62, -0.56), new(0.10, 0.30, 0.10), Material.DarkMetal, Material.DarkMetal);
-        b.AddBox(new(0.82, -0.62, -0.56), new(0.10, 0.30, 0.10), Material.DarkMetal, Material.DarkMetal);
-
-        // Pointed lower face plate. Fan runs from the chin point.
-        Vector3 chin = new(0, -1.55, -1.10);
-        Vector3 left = new(-0.80, -0.90, -0.58);
-        Vector3 mid = new(0, -0.90, -1.00);
-        Vector3 right = new(0.80, -0.90, -0.58);
-
-        Vector3 Inward(Vector3 v) => new(v.X * 0.88, v.Y, v.Z * 0.88);
-
+        // Neck guard: plate at the back that flares outwards and downwards
         Slab(
-            [chin, left, mid, right],
-            [Inward(chin), Inward(left), Inward(mid), Inward(right)],
-            Material.Metal, Material.DarkMetal, new(0, -1.1, -0.94));
+            [new(-0.62, -0.30, 0.90), new(0.62, -0.30, 0.90), new(0.82, -1.55, 1.20), new(-0.82, -1.55, 1.20)],
+            [new(-0.58, -0.30, 0.80), new(0.58, -0.30, 0.80), new(0.76, -1.55, 1.08), new(-0.76, -1.55, 1.08)],
+            Material.IronDark, Material.Iron, new(0, -0.9, 0.95));
 
         return b.Build(fitSize: 2.8);
     }

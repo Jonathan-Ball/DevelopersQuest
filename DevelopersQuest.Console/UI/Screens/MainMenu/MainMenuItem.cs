@@ -8,8 +8,10 @@ namespace DevelopersQuest.Console.UI.Screens.MainMenu
     public enum MainMenuItem
     {
         [Description("Start a New Adventure")]
-        PlayGame,
-        [Description("Characters")]
+        StartGame,
+        [Description("Load Game")]
+        LoadGame,
+        [Description("TEST - Characters")]
         Characters,
         [Description("TEST - Stat Checker")]
         CharacterInventory,

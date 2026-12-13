@@ -9,13 +9,14 @@ namespace DevelopersQuest.Console.UI.Screens.ItemInspectionOverlay;
 public class ItemInspectionScreen : Screen
 {
     private readonly Item _item;
-    private readonly ItemPreviewRenderer _previewRenderer = new();
+    private readonly ItemPreviewRenderer _previewRenderer;
 
     public override bool IsOverlay => true;
 
     public ItemInspectionScreen(Item item)
     {
         _item = item;
+        _previewRenderer = new(_item);
     }
 
     public override void Render(SpectreConsoleRenderer renderer)
@@ -49,7 +50,7 @@ public class ItemInspectionScreen : Screen
     int height)
     {
         renderer.DrawPanel(x, y, width, height, "Preview");
-        _previewRenderer.Render(renderer, _item, x + 2, y + 2, width - 4, height - 3);
+        _previewRenderer.Render(renderer, x + 2, y + 2, width - 4, height - 3);
     }
 
     private void RenderItemStats(

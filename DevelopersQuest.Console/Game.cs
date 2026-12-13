@@ -46,7 +46,11 @@ namespace DevelopersQuest.Console
         {
             switch (selectedItem)
             {
-                case MainMenuItem.PlayGame:
+                case MainMenuItem.StartGame:
+                    ShowStartGame();
+                    break;
+                case MainMenuItem.LoadGame:
+                    ShowLoadGame();
                     break;
                 case MainMenuItem.Characters:
                     ShowManageCharacters();
@@ -61,6 +65,21 @@ namespace DevelopersQuest.Console
                     break;
             }
         }
+
+        private void ShowStartGame()
+        {
+            var screen = new CreateCharacterScreen();
+
+            screen.OnCharacterCreated += OnCharacterCreated;
+
+            ScreenManager.Push(screen);
+        }
+
+        private void ShowLoadGame()
+        {
+            
+        }
+
         private void Quit()
         {
             ScreenManager.Quit();
@@ -106,6 +125,12 @@ namespace DevelopersQuest.Console
         }
         private void ShowInventory()
         {
+            //TODO testing
+            if (Player == null)
+            {
+                Player = new Player();
+                Player.SetName("Testman");
+            }
             if (Player != null)
             {
                 var screen = new CharacterInventoryScreen(Player, _combatEngine);
@@ -125,7 +150,12 @@ namespace DevelopersQuest.Console
         {
             _playerRepository.Save(player);
             Player = player;
-            ScreenManager.PopToRoot();
+
+            ScreenManager.Pop();
+
+            //var gameScreen = new GameScreen();
+
+            //ScreenManager.Push();
         }
         private void OnCharacterSelected(Player player)
         {

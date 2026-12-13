@@ -1,37 +1,71 @@
-﻿namespace DevelopersQuest.Core.Items
+﻿using System.ComponentModel;
+
+namespace DevelopersQuest.Core.Items
 {
     public enum ItemType
     {
-        //TODO design meshes for all
+        // TODO design meshes for all
 
+        [Description("Unknown")]
         Unknown,
 
-        //iron weapons
+        // iron weapons
+        [Description("Iron Sword")]
         IronSword, // done?
 
-        //steel weapons
+        // steel weapons
+        [Description("Steel Sword")]
         SteelSword,
 
-        //iron armor
+        // iron armor
+        [Description("Iron Helmet")]
         IronHelmet, // done
+
+        [Description("Iron Cuirass")]
         IronCuirass,
+
+        [Description("Iron Gloves")]
         IronGloves,
+
+        [Description("Iron Greaves")]
         IronGreaves,
+
+        [Description("Iron Boots")]
         IronBoots,
 
-        //steel armor
+        // steel armor
+        [Description("Steel Helmet")]
         SteelHelmet,
+
+        [Description("Steel Cuirass")]
         SteelCuirass,
+
+        [Description("Steel Gloves")]
         SteelGloves,
+
+        [Description("Steel Greaves")]
         SteelGreaves,
+
+        [Description("Steel Boots")]
         SteelBoots,
 
-        //consumable
+        // consumables
+        [Description("Large Health Potion")]
         LargeHealthPotion, // done
+
+        [Description("Small Health Potion")]
         SmallHealthPotion, // done
-        LargeManaPotion, 
+
+        [Description("Large Mana Potion")]
+        LargeManaPotion,
+
+        [Description("Small Mana Potion")]
         SmallManaPotion, // done
-        LargePoisonPotion,
-        SmallPoisonPotion // done
+
+        [Description("Large Poison Vial")]
+        LargePoisonVial,
+
+        [Description("Small Poison Vial")]
+        SmallPoisonVial, // done
     }
 }

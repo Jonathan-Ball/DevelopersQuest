@@ -31,15 +31,11 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             _character = character;
             _combatEngine = combatEngine;
             _calculatedStats = _combatEngine.CalculateStats(_character);
-            var attributeItems = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>().Select(item => new NavigationItem<DevelopersQuest.Core.Character.Attribute>( item, item.GetDescription())).ToList();
+            var attributeItems = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>().Select(item => new NavigationItem<DevelopersQuest.Core.Character.Attribute>(item, item.GetDescription())).ToList();
             var combatStatItems = Enum.GetValues<CombatStatType>().Select(item => new NavigationItem<CombatStatType>(item, item.GetDescription())).ToList();
-            _character.Inventory.AddItem(new HealthPotion { Id = Guid.NewGuid(), Name = "Health Potion", HealthRestored = 50 }, 3);
-            _character.Inventory.AddItem(
-                new Weapon 
-                { Id = Guid.NewGuid(), 
-                    Name = "Sword", 
-                    EquipmentType = EquipmentType.Weapon, 
-                    CombatStatModifiers = new List<CombatStatModifier>{new CombatStatModifier(CombatStatTargetType.AttackDamage, 10, ModifierType.Flat) } }, 1);
+
+            TESTInventory();
+
             //var equipmentItems = Enum.GetValues<EquipmentItem>().Select(item => new NavigationItem<EquipmentItem>(item, item.GetDescription())).ToList();
             var inventoryItems = _character.Inventory.Items.Select(item => new NavigationItem<InventoryItem>(item, item?.Item?.Name ?? string.Empty)).ToList();
             _attributeNavigation = new NavigationController<DevelopersQuest.Core.Character.Attribute>(attributeItems);
@@ -47,7 +43,21 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             //_equipmentNavigation = new NavigationController<EquipmentItem>(attributeItems);
             _inventoryNavigation = new NavigationController<InventoryItem>(inventoryItems);
         }
-        
+
+        private void TESTInventory()
+        {
+            // Replaces the hardcoded test items in CharacterInventoryScreen:
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SmallHealthPotion), 3);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.IronSword), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SteelSword), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.LargeHealthPotion), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SmallManaPotion), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.LargeManaPotion), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.LargePoisonVial), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SmallPoisonVial), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.IronHelmet), 1);
+        }
+
         private void MoveToPreviousPanel()
         {
             if (_selectedPanel > InventoryPanel.Attributes)

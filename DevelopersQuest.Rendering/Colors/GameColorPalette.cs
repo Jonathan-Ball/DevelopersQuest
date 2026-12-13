@@ -5,7 +5,7 @@ using Spectre.Console;
 namespace DevelopersQuest.Rendering.Colors;
 
 /// <summary>Colours used to shade one material: lit face, shadowed face, and edge lines.</summary>
-public readonly record struct MaterialColors(Color Lit, Color Shadow, Color Edge);
+public readonly record struct MaterialColors(Color Lit, Color Shadow, Color Edge, bool Smooth = false);
 
 public static class GameColorPalette
 {
@@ -58,10 +58,10 @@ public static class GameColorPalette
 
     private static readonly Dictionary<Material, MaterialColors> Materials = new()
     {
-        [Material.Glass] = new(Color.LightCyan1, CreateColor(150, 200, 205), Color.DarkBlue),
-        [Material.RedLiquid] = new(CreateColor(120, 0, 12), CreateColor(90, 0, 8), CreateColor(110, 0, 10)),
-        [Material.BlueLiquid] = new(CreateColor(50, 90, 230), Color.DarkBlue, Color.DarkBlue),
-        [Material.GreenLiquid] = new(CreateColor(60, 200, 80), Color.DarkGreen, Color.DarkGreen),
+        [Material.Glass] = new(Color.LightCyan1, CreateColor(150, 200, 205), Color.DarkBlue, Smooth: true),
+        [Material.RedLiquid] = new(CreateColor(120, 0, 12), CreateColor(90, 0, 8), CreateColor(110, 0, 10), Smooth: true),
+        [Material.BlueLiquid] = new(CreateColor(50, 90, 230), Color.DarkBlue, Color.DarkBlue, Smooth: true),
+        [Material.GreenLiquid] = new(CreateColor(60, 200, 80), Color.DarkGreen, Color.DarkGreen, Smooth: true),
         [Material.Metal] = new(Color.White, Color.Silver, Color.Grey),
         [Material.DarkMetal] = new(Color.Turquoise4, Color.Grey, Color.Silver),
         [Material.Wood] = new(Color.DarkGoldenrod, Color.DarkRed_1, Color.Grey),
@@ -69,6 +69,8 @@ public static class GameColorPalette
         [Material.Foliage] = new(CreateColor(60, 200, 80), Color.DarkGreen, Color.DarkGoldenrod),
         [Material.Steel] = new(CreateColor(225, 232, 240), CreateColor(140, 150, 165), CreateColor(90, 100, 115)),
         [Material.SteelDark] = new(CreateColor(170, 180, 195), CreateColor(95, 105, 120), CreateColor(70, 78, 90)),
+        [Material.Iron] = new(CreateColor(165, 168, 172), CreateColor(105, 107, 112), CreateColor(78, 80, 85)),
+        [Material.IronDark] = new(CreateColor(128, 131, 136), CreateColor(80, 82, 88), CreateColor(58, 60, 65)),
         [Material.Brass] = new(CreateColor(214, 170, 70), CreateColor(140, 100, 35), CreateColor(100, 70, 25)),
         [Material.Leather] = new(CreateColor(130, 85, 50), CreateColor(80, 50, 30), CreateColor(50, 30, 20)),
         [Material.LeatherDark] = new(CreateColor(95, 60, 35), CreateColor(60, 38, 22), CreateColor(40, 25, 15)),
@@ -87,9 +89,10 @@ public static class GameColorPalette
     {
         var colors = ForMaterial(material);
 
-        // shade runs from _ambient (0.2) to 1.0. Remap that to 0..1 so the full range is used.
-        double t = Math.Clamp((shade - 0.2) / 0.8, 0, 1);
+        if (!colors.Smooth) return shade >= 0.55 ? colors.Lit : colors.Shadow;   // hard-edged, as before
 
+        // shade runs from _ambient (0.2) to 1.0, so remap it to 0..1.
+        double t = Math.Clamp((shade - 0.2) / 0.8, 0, 1);
         return Blend(colors.Shadow, colors.Lit, t);
     }
 

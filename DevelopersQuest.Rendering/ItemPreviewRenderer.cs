@@ -5,44 +5,56 @@ using DevelopersQuest.Rendering.Terminal;
 
 namespace DevelopersQuest.Rendering;
 
+public readonly record struct PreviewSettings(
+    double Scale = 1.6,
+    double TiltX = -0.5,    // forward/back tilt
+    double TiltZ = 0.0,     // lean in the screen plane (diagonal)
+    double OffsetY = 0.0);  // nudge up (+) or down (-)
+
 public class ItemPreviewRenderer
 {
-    private readonly WireframeRenderer _wireframeRenderer = new();
+    private sealed record Entry(Mesh Mesh, PreviewSettings Settings);
 
-    private Dictionary<ItemType, Mesh> _meshes = new();
-    private readonly Mesh _cube = MeshFactory.CreateCube();
-    private readonly Mesh _sword = MeshFactory.CreateIronSword();
-    private readonly Mesh _helmet = MeshFactory.CreateIronHelmet();
-    private readonly Mesh _healthPotion = MeshFactory.CreateHealthPotion();
-    private readonly Mesh _pineTree = MeshFactory.CreatePineTree();
-    private readonly Transform3D _transform = new()
+    // Built once for the whole app. Adding an item means adding one line here.
+    private static readonly Dictionary<ItemType, Entry> Entries = new()
     {
-        Position = new(0, 0, 5),
-        Scale = new(1.6, 1.6, 1.6)
+        // Swords: long and thin, so less tilt and a slight lean to use the height
+        [ItemType.IronSword] = new(MeshFactory.CreateIronSword(), new(Scale: 1.7, TiltX: -0.15, TiltZ: -0.25)),
+        [ItemType.SteelSword] = new(MeshFactory.CreateSteelSword(), new(Scale: 1.7, TiltX: -0.15, TiltZ: -0.25)),
+
+        // Armour
+        [ItemType.IronHelmet] = new(MeshFactory.CreateIronHelmet(), new(Scale: 1.8, TiltX: -0.3)),
+
+        // Potions: the large bottle stays as it is, the small vials are scaled up and leaned
+        [ItemType.LargeHealthPotion] = new(MeshFactory.CreateHealthPotion(), new(Scale: 1.6, TiltX: -0.5)),
+        [ItemType.SmallHealthPotion] = new(MeshFactory.CreateSmallHealthVial(), new(Scale: 2.0, TiltX: -0.3, TiltZ: 0.4)),
+        [ItemType.SmallManaPotion] = new(MeshFactory.CreateManaVial(), new(Scale: 2.0, TiltX: -0.3, TiltZ: 0.4)),
+        [ItemType.SmallPoisonVial] = new(MeshFactory.CreatePoisonVial(), new(Scale: 2.0, TiltX: -0.3, TiltZ: 0.4)),
     };
 
-    private readonly Camera _camera = new();
+    // Anything without an entry (Unknown, unfinished items) shows this.
+    private static readonly Entry Fallback = new(MeshFactory.CreateCube(), new(Scale: 1.6, TiltX: -0.5));
 
-    public ItemPreviewRenderer()
+    private Item _item;
+    private Mesh _selectedMesh;
+    private readonly WireframeRenderer _wireframeRenderer = new();
+    private readonly Transform3D _transform = new();
+    private readonly Camera _camera = new();
+    private readonly Entry _entry;
+    private double _spin;
+
+    public ItemPreviewRenderer(Item item)
     {
-        _meshes = new Dictionary<ItemType, Mesh>
-        {
-            [ItemType.IronSword] = MeshFactory.CreateIronSword(),
-            [ItemType.IronHelmet] = MeshFactory.CreateIronHelmet(),
-            [ItemType.LargeHealthPotion] = MeshFactory.CreateHealthPotion(),
-            [ItemType.SmallHealthPotion] = MeshFactory.CreateSmallHealthVial(),
-            [ItemType.SmallManaPotion] = MeshFactory.CreateManaVial(),
-            [ItemType.SmallPoisonPotion] = MeshFactory.CreatePoisonVial(),
-        };
+        _item = item;
+        _entry = Entries.TryGetValue(item.ItemType, out var found) ? found : Fallback;
+        Apply(); ;
     }
 
-    public void Render(SpectreConsoleRenderer renderer, Item item, int x, int y, int width, int height)
+    public void Render(SpectreConsoleRenderer renderer, int x, int y, int width, int height)
     {
-        var selectedMesh = _meshes[item.ItemType];
-
         _wireframeRenderer.Draw(
             renderer,
-            selectedMesh,
+            _entry.Mesh,
             _transform,
             _camera,
             x,
@@ -50,13 +62,23 @@ public class ItemPreviewRenderer
             width,
             height - 2);
 
-        var itemName = item.Name ?? "Unknown Item";
+        var itemName = _item.Name ?? "Unknown Item";
         var nameX = x + (width - itemName.Length) / 2;
         renderer.WriteAt(nameX, y + height - 2, itemName, GameColorPalette.Highlight);
     }
 
     public void Update()
     {
-        _transform.Rotation = new(-0.5, _transform.Rotation.Y + 0.02, 0);
+        _spin += 0.02;
+        Apply();
+    }
+
+    private void Apply()
+    {
+        var s = _entry.Settings;
+
+        _transform.Position = new(0, s.OffsetY, 5);
+        _transform.Scale = new(s.Scale, s.Scale, s.Scale);
+        _transform.Rotation = new(s.TiltX, _spin, s.TiltZ);
     }
 }

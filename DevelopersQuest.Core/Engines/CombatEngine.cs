@@ -9,97 +9,29 @@ namespace DevelopersQuest.Core.Engines
     public class CombatEngine
     {
 
-        public List<EquipmentItem> TestItems { get; set; } = new List<EquipmentItem>
+        // Swap for character.Equipment once equipping is wired up.
+        public IReadOnlyList<EquipmentItem> TestItems { get; } = CreateTestItems();
+
+        private static List<EquipmentItem> CreateTestItems()
         {
-            //new Weapon
-            //{
-            //    Name = "Iron Sword",
-            //    Description = "A basic iron sword.",
-            //    Value = 25,
-            //    Weight = 5,
-            //    Rarity = Rarity.Common,
-            //    CombatStatModifiers = new List<CombatStatModifier>
-            //    {
-            //        new CombatStatModifier
-            //        {
-            //            Target = CombatStatTargetType.AttackDamage,
-            //            ModifierType = ModifierType.Flat,
-            //            ModifierValue = 200
-            //        }
-            //    }
-            //},
-            //new Weapon
-            //{
-            //    Name = "Katana",
-            //    Description = "A basic iron sword.",
-            //    Value = 25,
-            //    Weight = 5,
-            //    Rarity = Rarity.Common,
-            //    CombatStatModifiers = new List<CombatStatModifier>
-            //    {
-            //        new CombatStatModifier
-            //        {
-            //            Target = CombatStatTargetType.AttackDamage,
-            //            ModifierType = ModifierType.Percentage,
-            //            ModifierValue = 5
-            //        }
-            //    }
-            //},
-            //new Weapon
-            //{
-            //    Name = "Katana",
-            //    Description = "A basic iron sword.",
-            //    Value = 25,
-            //    Weight = 5,
-            //    Rarity = Rarity.Common,
-            //    CombatStatModifiers = new List<CombatStatModifier>
-            //    {
-            //        new CombatStatModifier
-            //        {
-            //            Target = CombatStatTargetType.AttackDamage,
-            //            ModifierType = ModifierType.Percentage,
-            //            ModifierValue = 5
-            //        }
-            //    }
-            //},
-            new Armor
-            {
-                Name = "Helmet of Magic Warding",
-                Description = "A basic magic resistance helmet.",
-                Value = 1000,
-                Weight = 10,
-                Rarity = Rarity.Rare,
-                CombatStatModifiers = new List<CombatStatModifier>
-                {
-                    new CombatStatModifier(CombatStatTargetType.Armor, 18, ModifierType.Flat),
-                    new CombatStatModifier(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage)
-                },
-                AttributeModifiers = new List<AttributeModifier>
-                {
-                    new AttributeModifier(Character.Attribute.Intelligence, 10, ModifierType.Flat),
-                    new AttributeModifier(Character.Attribute.Constitution, 10, ModifierType.Percentage),
-                    new AttributeModifier(Character.Attribute.Intelligence, 10, ModifierType.Percentage),
-                }
-            },
-            new Armor
-            {
-                Name = "Helmet of Magic Warding",
-                Description = "A basic magic resistance helmet.",
-                Value = 1000,
-                Weight = 10,
-                Rarity = Rarity.Rare,
-                CombatStatModifiers = new List<CombatStatModifier>
-                {
-                    new CombatStatModifier(CombatStatTargetType.Armor, 18, ModifierType.Flat),
-                    new CombatStatModifier(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage)
-                },
-                AttributeModifiers = new List<AttributeModifier>
-                {
-                    new AttributeModifier(Character.Attribute.Intelligence, 10, ModifierType.Flat),
-                    new AttributeModifier(Character.Attribute.Constitution, 10, ModifierType.Percentage),
-                }
-            }
-        };
+            // Start from the catalog template, then customise it like a rolled/enchanted item.
+            var warding = (EquipmentItem)ItemCatalog.Create(ItemType.IronHelmet);
+
+            warding.Name = "Helmet of Magic Warding";
+            warding.Description = "A basic magic resistance helmet.";
+            warding.Rarity = Rarity.Rare;
+            warding.Value = 1000;
+
+            // The Iron Helmet template already gives +8 armor, so +10 here makes 18 total.
+            warding.CombatStatModifiers.Add(new(CombatStatTargetType.Armor, 10, ModifierType.Flat));
+            warding.CombatStatModifiers.Add(new(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage));
+
+            warding.AttributeModifiers.Add(new(Character.Attribute.Intelligence, 10, ModifierType.Flat));
+            warding.AttributeModifiers.Add(new(Character.Attribute.Constitution, 10, ModifierType.Percentage));
+            warding.AttributeModifiers.Add(new(Character.Attribute.Intelligence, 10, ModifierType.Percentage));
+
+            return [warding];
+        }
 
         public CalculatedCharacterStats CalculateStats(Character.Character character)
         {
@@ -107,12 +39,11 @@ namespace DevelopersQuest.Core.Engines
             if (character is null) return characterStatCalculation;
 
             // Apply equipment modifiers. should be getting this from equiped items in the invesntory but we test for now
-            // TODO: implement equiped items that manipulate
-            //var equipment = character.Equipment;
-            var equipment = TestItems;
+            // TODO: character.Equipment once equipping works
+            var items = TestItems.ToList();
 
-            var calculatedAttributes = CalculateAttributeStatModifiers(character, equipment);
-            var calculatedCombatStats = CalculateCombatStatModifiers(character, equipment);
+            var calculatedAttributes = CalculateAttributeStatModifiers(character, items);
+            var calculatedCombatStats = CalculateCombatStatModifiers(character, items);
 
             var wisdom = calculatedAttributes[Character.Attribute.Wisdom];
             var charisma = calculatedAttributes[Character.Attribute.Charisma];
@@ -178,7 +109,7 @@ namespace DevelopersQuest.Core.Engines
             return Math.Round(healthPerConstitution + calculatedCombatStats[CombatStatTargetType.MaxHealth]);
         }
 
-        private static Dictionary<Character.Attribute, double> CalculateAttributeStatModifiers(Character.Character character, List<EquipmentItem> equipment)
+        private static Dictionary<Character.Attribute, double> CalculateAttributeStatModifiers(Character.Character character, IReadOnlyList<EquipmentItem> equipment)
         {
             var attributes = character.BaseAttributes.Attributes.ToDictionary(x => x.Key, x => x.Value);
 
@@ -199,7 +130,7 @@ namespace DevelopersQuest.Core.Engines
 
             return attributes;
         }
-        private static Dictionary<CombatStatTargetType, double> CalculateCombatStatModifiers(Character.Character character, List<EquipmentItem> equipment)
+        private static Dictionary<CombatStatTargetType, double> CalculateCombatStatModifiers(Character.Character character, IReadOnlyList<EquipmentItem> equipment)
         {
             var combatStatTarget = Enum.GetValues<CombatStatTargetType>().ToDictionary(x => x, x => 0.0d);
 
