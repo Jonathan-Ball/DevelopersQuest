@@ -38,6 +38,8 @@ namespace DevelopersQuest.Rendering
             else
                 _buffer.Clear();
 
+            _buffer.Configure(camera);
+
             for (int i = 0; i < mesh.Vertices.Count; i++)
             {
                 Vector3 vertex = mesh.Vertices[i];
@@ -95,7 +97,9 @@ namespace DevelopersQuest.Rendering
                 if (normal == new Vector3(0, 0, 0))
                     continue;                                   // degenerate triangle
 
-                bool facingCamera = normal.Dot(a.Minus(camera.Position)) < 0;
+                bool facingCamera = camera.Mode == ProjectionMode.Orthographic
+                                                ? normal.Z < 0
+                                                : normal.Dot(a.Minus(camera.Position)) < 0;
 
                 if (mesh.BackfaceCulling && !facingCamera)
                     continue;

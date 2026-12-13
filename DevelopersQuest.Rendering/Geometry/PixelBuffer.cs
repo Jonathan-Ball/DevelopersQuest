@@ -10,6 +10,35 @@ namespace DevelopersQuest.Rendering.Geometry;
 /// </summary>
 public class PixelBuffer
 {
+    // Depth encoding. Larger key = closer, and 0 is reserved for "nothing here".
+    private const double OrthoEdgeBias = 0.05;   // world units an edge may sit behind a face and still show
+    private ProjectionMode _mode = ProjectionMode.Perspective;
+    private double _near = 0.1;
+    private double _far = 1000;
+
+    /// <summary>Call once per frame before rasterizing.</summary>
+    public void Configure(Camera camera)
+    {
+        _mode = camera.Mode;
+        _near = camera.NearPlane;
+        _far = camera.FarPlane;
+    }
+
+    /// <summary>Camera-relative depth (z) to a key that interpolates linearly in screen space.</summary>
+    public double EncodeDepth(double z) =>
+        _mode == ProjectionMode.Orthographic
+            ? 1.0 + (_far - z) / (_far - _near)   // always in [1, 2] inside the clip range
+            : 1.0 / z;
+
+    /// <summary>True when an edge at this depth key is hiding behind what is already stored.</summary>
+    public bool IsEdgeHidden(double edgeKey, double storedKey)
+    {
+        if (storedKey <= 0) return true;   // no opaque face here
+
+        return _mode == ProjectionMode.Orthographic
+            ? edgeKey < storedKey - OrthoEdgeBias / (_far - _near)
+            : edgeKey < storedKey * 0.98;
+    }
     // Sample positions inside a pixel (0..1), standard rotated-grid patterns.
     private static readonly (double X, double Y)[] Pattern4 =
         [(-2 / 16.0, -6 / 16.0), (6 / 16.0, -2 / 16.0), (-6 / 16.0, 2 / 16.0), (2 / 16.0, 6 / 16.0)];

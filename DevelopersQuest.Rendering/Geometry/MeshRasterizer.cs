@@ -48,7 +48,7 @@ public class MeshRasterizer
         double halfSq = half * half;
         double dx = b.X - a.X, dy = b.Y - a.Y;
         double lengthSq = dx * dx + dy * dy;
-        double invA = 1.0 / depthA, invB = 1.0 / depthB;
+        double invA = buffer.EncodeDepth(depthA), invB = buffer.EncodeDepth(depthB);
 
         int minX = (int)Math.Clamp(Math.Floor(Math.Min(a.X, b.X) - half - 1), 0, buffer.Width - 1);
         int maxX = (int)Math.Clamp(Math.Ceiling(Math.Max(a.X, b.X) + half + 1), 0, buffer.Width - 1);
@@ -78,7 +78,8 @@ public class MeshRasterizer
                     double inv = invA + (invB - invA) * t;
 
                     // stored <= 0: no opaque face here. inv < stored * 0.98: edge is hidden behind a face.
-                    if (stored <= 0 || inv < stored * 0.98) continue;
+                    // was: if (stored <= 0 || inv < stored * 0.98) continue;
+                    if (buffer.IsEdgeHidden(inv, stored)) continue;
 
                     buffer.Colors[index] = color;
                     buffer.Covered[index] = true;
@@ -105,7 +106,7 @@ public class MeshRasterizer
         int minY = (int)Math.Clamp(Math.Floor(Math.Min(a.Y, Math.Min(b.Y, c.Y))), 0, buffer.Height - 1);
         int maxY = (int)Math.Clamp(Math.Ceiling(Math.Max(a.Y, Math.Max(b.Y, c.Y))), 0, buffer.Height - 1);
 
-        double invA = 1.0 / depthA, invB = 1.0 / depthB, invC = 1.0 / depthC;
+        double invA = buffer.EncodeDepth(depthA), invB = buffer.EncodeDepth(depthB), invC = buffer.EncodeDepth(depthC);
         double absoluteArea = Math.Abs(area);
         const double epsilon = 0.000001;
 

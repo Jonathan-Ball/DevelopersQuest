@@ -46,6 +46,7 @@ namespace DevelopersQuest.Console.UI.Core
                 top.OnExit();
             }
 
+            screen.OnBackRequested += Pop;
             _screens.Add(screen);
             screen.OnEnter();
         }

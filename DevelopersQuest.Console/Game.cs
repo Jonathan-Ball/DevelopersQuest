@@ -4,6 +4,7 @@ using DevelopersQuest.Console.UI.Screens.CharacterInventory;
 using DevelopersQuest.Console.UI.Screens.ItemInspectionOverlay;
 using DevelopersQuest.Console.UI.Screens.MainMenu;
 using DevelopersQuest.Console.UI.Screens.ManageCharacterScreen;
+using DevelopersQuest.Console.UI.Screens.World;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Core.Interfaces;
@@ -70,9 +71,17 @@ namespace DevelopersQuest.Console
         {
             var screen = new CreateCharacterScreen();
 
-            screen.OnCharacterCreated += OnCharacterCreated;
+            screen.OnCharacterCreated += OnNewGameCharacterCreated;
 
             ScreenManager.Push(screen);
+        }
+
+        private void OnNewGameCharacterCreated(Player player)
+        {
+            _playerRepository.Save(player);
+            Player = player;
+
+            ScreenManager.Replace(new GameScreen(player));
         }
 
         private void ShowLoadGame()
@@ -151,11 +160,7 @@ namespace DevelopersQuest.Console
             _playerRepository.Save(player);
             Player = player;
 
-            ScreenManager.Pop();
-
-            //var gameScreen = new GameScreen();
-
-            //ScreenManager.Push();
+            ScreenManager.PopToRoot();
         }
         private void OnCharacterSelected(Player player)
         {
