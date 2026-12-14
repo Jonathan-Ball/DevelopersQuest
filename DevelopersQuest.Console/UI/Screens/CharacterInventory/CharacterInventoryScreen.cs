@@ -1,11 +1,9 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Navigation;
-using DevelopersQuest.Console.UI.Navigation.Enums;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
+using DevelopersQuest.Core.Extensions;
 using DevelopersQuest.Core.Items;
-using DevelopersQuest.Core.Items.Consumables;
-using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Renderers;

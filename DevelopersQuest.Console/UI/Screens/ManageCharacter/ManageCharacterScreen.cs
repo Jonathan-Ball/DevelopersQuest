@@ -1,6 +1,6 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Navigation;
-using DevelopersQuest.Console.UI.Navigation.Enums;
+using DevelopersQuest.Core.Extensions;
 using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Terminal;
 using Spectre.Console;

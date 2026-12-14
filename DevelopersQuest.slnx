@@ -9,4 +9,6 @@
   <Folder Name="/tests/">
     <Project Path="DevelopersQuest.Tests/DevelopersQuest.Tests.csproj" Id="f4903475-1b12-4745-92ee-626469d970ea" />
   </Folder>
+  <Project Path="DevelopersQuest.Desktop/DevelopersQuest.Desktop.csproj" Id="016f5307-d53b-458a-b35f-16e4dbf6b6a2" />
+  <Project Path="DevelopersQuest.Renderer3D/DevelopersQuest.Renderer3D.csproj" Id="1edd4ec8-6e58-4bcf-be10-dd0c68ca644a" />
 </Solution>

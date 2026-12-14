@@ -4,17 +4,17 @@ namespace DevelopersQuest.Core.Character
 {
     public enum Attribute
     {
-        [Description("STRENGTH")]
+        [Description("Strength")]
         Strength,
-        [Description("DEXTERITY")]
+        [Description("Dexterity")]
         Dexterity,
-        [Description("CONSTITUTION")]
+        [Description("Constitution")]
         Constitution,
-        [Description("INTELLIGENCE")]
+        [Description("Intelligence")]
         Intelligence,
-        [Description("WISDOM")]
+        [Description("Wisdom")]
         Wisdom,
-        [Description("CHARISMA")]
+        [Description("Charisma")]
         Charisma
     }
 }
