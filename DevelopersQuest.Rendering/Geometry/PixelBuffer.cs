@@ -10,9 +10,6 @@ namespace DevelopersQuest.Rendering.Geometry;
 /// </summary>
 public class PixelBuffer
 {
-    private ProjectionMode _mode = ProjectionMode.Perspective;
-    private double _near = 0.1;
-    private double _far = 1000;
     // Pixel positions inside a cell: TL = bit 1, TR = bit 2, BL = bit 4, BR = bit 8.
     // The glyph at index n draws exactly the pixels in mask n in the foreground colour.
     private static readonly char[] QuadrantGlyphs =
@@ -201,15 +198,6 @@ public class PixelBuffer
         result = new Color((byte)(r / n), (byte)(g / n), (byte)(b / n));
         return true;
     }
-
-    /// <summary>Call once per frame before rasterizing.</summary>
-    public void Configure(Camera camera)
-    {
-        _mode = camera.Mode;
-        _near = camera.NearPlane;
-        _far = camera.FarPlane;
-    }
-
     /// <summary>Camera-relative depth (z) to a key that interpolates linearly in screen space.</summary>
     public double EncodeDepth(double z) => 1.0 / z;
     /// <summary>True when an edge at this depth key is hiding behind what is already stored.</summary>

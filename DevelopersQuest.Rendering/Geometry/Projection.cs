@@ -16,13 +16,26 @@ public class Projection
         if (z < camera.NearPlane || z > camera.FarPlane)
             return new(double.NaN, double.NaN);
 
-        double projectedX, projectedY;
-
         double fovRadians = camera.FieldOfView * Math.PI / 180;
         double focalLength = 1 / Math.Tan(fovRadians / 2);
 
-        projectedX = (x * focalLength / aspectRatio) / z;
-        projectedY = (y * focalLength) / z;
+        // Vertical: the angle fixes the height, the width follows from the aspect ratio.
+        // Horizontal: the angle fixes the width, the height follows from the aspect ratio.
+        double focalX, focalY;
+
+        if (camera.FieldOfViewAxis == FieldOfViewAxis.Horizontal)
+        {
+            focalX = focalLength;
+            focalY = focalLength * aspectRatio;
+        }
+        else
+        {
+            focalX = focalLength / aspectRatio;
+            focalY = focalLength;
+        }
+
+        double projectedX = (x * focalX) / z;
+        double projectedY = (y * focalY) / z;
 
         double screenX = (projectedX + 1) * width / 2;
         double screenY = (1 - projectedY) * height / 2;

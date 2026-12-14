@@ -17,7 +17,6 @@ namespace DevelopersQuest.Rendering.Renderers
         private static readonly Vector3 _lightDirection = new Vector3(-0.3, 0.6, -0.7).Normalized();
         private const double _ambient = 0.2;
 
-
         public void Draw(
             SpectreConsoleRenderer renderer,
             Mesh mesh,
@@ -37,8 +36,6 @@ namespace DevelopersQuest.Rendering.Renderers
                 _buffer = new PixelBuffer(pixelWidth, pixelHeight, Samples);
             else
                 _buffer.Clear();
-
-            _buffer.Configure(camera);
 
             for (int i = 0; i < mesh.Vertices.Count; i++)
             {
@@ -83,7 +80,6 @@ namespace DevelopersQuest.Rendering.Renderers
             }
 
             var clippedVertices = new List<Vector3>();
-            var clippedEdges = new List<MeshEdge>();
             var clippedFaces = new List<MeshFace>();
 
             foreach (MeshFace face in mesh.Faces)
@@ -141,7 +137,7 @@ namespace DevelopersQuest.Rendering.Renderers
                 vertexDepths[i] = vertex.Z - camera.Position.Z;
             }
 
-            Mesh clippedMesh = new(clippedVertices, clippedEdges, clippedFaces);
+            Mesh clippedMesh = new(clippedVertices, [], clippedFaces);
 
             _rasterizer.Draw(_buffer, clippedMesh, projectedVertices, vertexDepths);
 
@@ -163,8 +159,6 @@ namespace DevelopersQuest.Rendering.Renderers
 
             _buffer.Resolve(renderer, x, y, width, height);
         }
-
-
         private static List<Vector3> ClipLineDepth(
             Vector3 start,
             Vector3 end,
@@ -212,79 +206,6 @@ namespace DevelopersQuest.Rendering.Renderers
 
             return new List<Vector3> { clippedStart, clippedEnd };
         }
-
-
-        private static bool ClipLine(ref double x1, ref double y1, ref double x2, ref double y2, int left, int top, int right, int bottom)
-        {
-            const int Inside = 0;
-            const int Left = 1;
-            const int Right = 2;
-            const int Top = 4;
-            const int Bottom = 8;
-
-            int GetCode(double px, double py)
-            {
-                int code = Inside;
-
-                if (px < left) code |= Left;
-                else if (px > right) code |= Right;
-
-                if (py < top) code |= Top;
-                else if (py > bottom) code |= Bottom;
-
-                return code;
-            }
-
-            while (true)
-            {
-                int code1 = GetCode(x1, y1);
-                int code2 = GetCode(x2, y2);
-
-                if ((code1 | code2) == 0)
-                    return true;
-
-                if ((code1 & code2) != 0)
-                    return false;
-
-                int codeOut = code1 != 0 ? code1 : code2;
-
-                double x = 0;
-                double y = 0;
-
-                if ((codeOut & Top) != 0)
-                {
-                    x = x1 + (x2 - x1) * (top - y1) / (y2 - y1);
-                    y = top;
-                }
-                else if ((codeOut & Bottom) != 0)
-                {
-                    x = x1 + (x2 - x1) * (bottom - y1) / (y2 - y1);
-                    y = bottom;
-                }
-                else if ((codeOut & Right) != 0)
-                {
-                    y = y1 + (y2 - y1) * (right - x1) / (x2 - x1);
-                    x = right;
-                }
-                else if ((codeOut & Left) != 0)
-                {
-                    y = y1 + (y2 - y1) * (left - x1) / (x2 - x1);
-                    x = left;
-                }
-
-                if (codeOut == code1)
-                {
-                    x1 = x;
-                    y1 = y;
-                }
-                else
-                {
-                    x2 = x;
-                    y2 = y;
-                }
-            }
-        }
-
         private static List<Vector3> ClipTriangle(
     Vector3 a,
     Vector3 b,
@@ -298,7 +219,6 @@ namespace DevelopersQuest.Rendering.Renderers
 
             return polygon;
         }
-
         private static List<Vector3> ClipAgainstPlane(
             List<Vector3> polygon,
             double planeZ,
