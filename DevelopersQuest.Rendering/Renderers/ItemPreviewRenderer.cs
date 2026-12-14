@@ -37,7 +37,7 @@ public class ItemPreviewRenderer
     private static readonly Entry Fallback = new(MeshFactory.CreateCube(), new(Scale: 1.6, TiltX: -0.5));
 
     private Item _item;
-    private readonly WireframeRenderer _wireframeRenderer = new();
+    private readonly MeshRenderer _wireframeRenderer = new();
     private readonly Transform3D _transform = new();
     private readonly Camera _camera = new();
     private readonly Entry _entry;

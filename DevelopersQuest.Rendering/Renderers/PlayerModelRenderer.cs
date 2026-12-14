@@ -11,7 +11,7 @@ public class PlayerModelRenderer
 
     private Mesh _mesh;
     private PlayerBodyShape _shape = PlayerBodyShape.Default;
-    private readonly WireframeRenderer _wireframeRenderer = new();
+    private readonly MeshRenderer _wireframeRenderer = new();
     private readonly Transform3D _transform = new();
     private readonly Camera _camera = new();
     private double _spin;

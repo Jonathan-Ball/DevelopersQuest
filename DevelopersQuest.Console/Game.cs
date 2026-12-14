@@ -4,7 +4,6 @@ using DevelopersQuest.Console.UI.Screens.CharacterInventory;
 using DevelopersQuest.Console.UI.Screens.ItemInspectionOverlay;
 using DevelopersQuest.Console.UI.Screens.MainMenu;
 using DevelopersQuest.Console.UI.Screens.ManageCharacterScreen;
-using DevelopersQuest.Console.UI.Screens.World;
 using DevelopersQuest.Core.Character;
 using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Core.Interfaces;
@@ -81,7 +80,7 @@ namespace DevelopersQuest.Console
             _playerRepository.Save(player);
             Player = player;
 
-            ScreenManager.Replace(new GameScreen(player));
+            //ScreenManager.Replace(new GameScreen(player));
         }
 
         private void ShowLoadGame()

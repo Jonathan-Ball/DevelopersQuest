@@ -52,9 +52,8 @@ public static class GameColorPalette
 
     public static readonly Color SelectionBackground = CreateColor(60, 50, 10);   // custom dark gold, no named equivalent
 
-    
-
-    public const double GlassAlpha = 0.35;
+    public const double GlassAlpha = 0.35;          // glass over empty background: keeps the bottle visible
+    public const double GlassOverAlpha = 0.18;      // glass over something (the liquid): only a light sheen
 
     public static bool IsTransparent(Material material) => material == Material.Glass;
     private static Color CreateColor(byte r, byte g, byte b) => new(r, g, b);
@@ -69,8 +68,8 @@ public static class GameColorPalette
 
     private static readonly Dictionary<Material, MaterialColors> Materials = new()
     {
-        [Material.Glass] = new(Color.LightCyan1, CreateColor(150, 200, 205), Color.DarkBlue, Smooth: true),
-        [Material.RedLiquid] = new(CreateColor(120, 0, 12), CreateColor(90, 0, 8), CreateColor(110, 0, 10), Smooth: true),
+        [Material.Glass] = new(CreateColor(235, 245, 250), CreateColor(170, 185, 195), CreateColor(90, 110, 130), Smooth: true),
+        [Material.RedLiquid] = new(CreateColor(210, 25, 35), CreateColor(90, 0, 10), CreateColor(75, 0, 8), Smooth: true),
         [Material.BlueLiquid] = new(CreateColor(50, 90, 230), Color.DarkBlue, Color.DarkBlue, Smooth: true),
         [Material.GreenLiquid] = new(CreateColor(60, 200, 80), Color.DarkGreen, Color.DarkGreen, Smooth: true),
         [Material.Metal] = new(Color.White, Color.Silver, Color.Grey),

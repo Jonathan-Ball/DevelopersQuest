@@ -10,8 +10,6 @@ namespace DevelopersQuest.Rendering.Geometry;
 /// </summary>
 public class PixelBuffer
 {
-    // Depth encoding. Larger key = closer, and 0 is reserved for "nothing here".
-    private const double OrthoEdgeBias = 0.05;   // world units an edge may sit behind a face and still show
     private ProjectionMode _mode = ProjectionMode.Perspective;
     private double _near = 0.1;
     private double _far = 1000;
@@ -82,8 +80,11 @@ public class PixelBuffer
 
     public void BlendGlass(int sampleIndex, Color glass, double alpha)
     {
-        Color under = Covered[sampleIndex] ? Colors[sampleIndex] : GameColorPalette.Background;
-        Colors[sampleIndex] = GameColorPalette.Blend(under, glass, alpha);
+        bool overSomething = Covered[sampleIndex];
+        Color under = overSomething ? Colors[sampleIndex] : GameColorPalette.Background;
+        double a = overSomething ? GameColorPalette.GlassOverAlpha : alpha;
+
+        Colors[sampleIndex] = GameColorPalette.Blend(under, glass, a);
         Covered[sampleIndex] = true;
     }
 
@@ -210,18 +211,11 @@ public class PixelBuffer
     }
 
     /// <summary>Camera-relative depth (z) to a key that interpolates linearly in screen space.</summary>
-    public double EncodeDepth(double z) =>
-        _mode == ProjectionMode.Orthographic
-            ? 1.0 + (_far - z) / (_far - _near)   // always in [1, 2] inside the clip range
-            : 1.0 / z;
-
+    public double EncodeDepth(double z) => 1.0 / z;
     /// <summary>True when an edge at this depth key is hiding behind what is already stored.</summary>
     public bool IsEdgeHidden(double edgeKey, double storedKey)
     {
-        if (storedKey <= 0) return true;   // no opaque face here
-
-        return _mode == ProjectionMode.Orthographic
-            ? edgeKey < storedKey - OrthoEdgeBias / (_far - _near)
-            : edgeKey < storedKey * 0.98;
+        if (storedKey <= 0) return true;        // no opaque face here
+        return edgeKey < storedKey * 0.98;      // edge is behind the face (2% slack so edges on the face still show)
     }
 }

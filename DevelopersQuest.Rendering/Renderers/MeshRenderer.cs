@@ -8,11 +8,11 @@ using System.Text;
 
 namespace DevelopersQuest.Rendering.Renderers
 {
-    public class WireframeRenderer
+    public class MeshRenderer
     {
         private PixelBuffer? _buffer;
         private const int Samples = 8;   // 4 or 8 coverage samples per pixel
-        private readonly PerspectiveProjection _projection = new() { PixelAspect = 0.5 };
+        private readonly Projection _projection = new() { PixelAspect = 0.5 };
         private readonly MeshRasterizer _rasterizer = new();
         private static readonly Vector3 _lightDirection = new Vector3(-0.3, 0.6, -0.7).Normalized();
         private const double _ambient = 0.2;
@@ -97,9 +97,7 @@ namespace DevelopersQuest.Rendering.Renderers
                 if (normal == new Vector3(0, 0, 0))
                     continue;                                   // degenerate triangle
 
-                bool facingCamera = camera.Mode == ProjectionMode.Orthographic
-                                                ? normal.Z < 0
-                                                : normal.Dot(a.Minus(camera.Position)) < 0;
+                bool facingCamera = normal.Dot(a.Minus(camera.Position)) < 0;
 
                 if (mesh.BackfaceCulling && !facingCamera)
                     continue;

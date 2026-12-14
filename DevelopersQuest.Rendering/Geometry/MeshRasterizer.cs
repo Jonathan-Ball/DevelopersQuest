@@ -77,8 +77,6 @@ public class MeshRasterizer
                     double stored = buffer.Depth[index];
                     double inv = invA + (invB - invA) * t;
 
-                    // stored <= 0: no opaque face here. inv < stored * 0.98: edge is hidden behind a face.
-                    // was: if (stored <= 0 || inv < stored * 0.98) continue;
                     if (buffer.IsEdgeHidden(inv, stored)) continue;
 
                     buffer.Colors[index] = color;
