@@ -22,44 +22,29 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
 
         public override void Render(SpectreConsoleRenderer screenRenderer)
         {
-            // Header
-            screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
+            ScreenFrame.Header(screenRenderer, "WELCOME, ADVENTURER!");
 
-            screenRenderer.WriteAt(
-                5, 3,
-                "WELCOME, ADVENTURER!",
-                GameColorPalette.Heading);
-
-            // Main menu
-            screenRenderer.DrawPanel(2, 8, 100, 30, "Select a Character");
+            screenRenderer.DrawPanel(ConsoleLayout.Margin, ConsoleLayout.BodyY, ConsoleLayout.MainWidth, ConsoleLayout.BodyHeight, "Select a Character");
 
             for (int i = 0; i < _navigation.Items.Count; i++)
             {
                 bool isSelected = i == _navigation.SelectedIndex;
-
                 string pointer = isSelected ? " > " : "   ";
+                Color color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
 
-                Color color = isSelected
-                    ? GameColorPalette.Highlight
-                    : GameColorPalette.Normal;
-
-                screenRenderer.WriteAt(
-                    7,
-                    12 + (i * 3),
-                    pointer + _navigation.Items[i].Label,
-                    color);
+                screenRenderer.WriteAt(7, 12 + (i * 3), pointer + _navigation.Items[i].Label, color);
             }
 
-            // Information panel
-            screenRenderer.DrawPanel(104, 8, 54, 30, "Character Information");
+            int x = ConsoleLayout.SideX + 4;
+            screenRenderer.DrawPanel(ConsoleLayout.SideX, ConsoleLayout.BodyY, ConsoleLayout.SideWidth, ConsoleLayout.BodyHeight, "Character Information");
 
             var selectedPlayer = _navigation.SelectedItem?.Value;
 
             if (selectedPlayer != null)
             {
-                screenRenderer.WriteAt(108, 11, selectedPlayer.Name, GameColorPalette.Heading);
-                screenRenderer.WriteAt(108, 13, $"Level: {selectedPlayer.Level}", GameColorPalette.Accent);
-                screenRenderer.WriteAt(108, 15, "BASE ATTRIBUTES", GameColorPalette.Secondary);
+                screenRenderer.WriteAt(x, 11, selectedPlayer.Name, GameColorPalette.Heading);
+                screenRenderer.WriteAt(x, 13, $"Level: {selectedPlayer.Level}", GameColorPalette.Accent);
+                screenRenderer.WriteAt(x, 15, "BASE ATTRIBUTES", GameColorPalette.Secondary);
 
                 const int barWidth = 21;
                 int index = 0;
@@ -71,23 +56,14 @@ namespace DevelopersQuest.Console.UI.Screens.ManageCharacterScreen
                     string bar = new string('█', filledWidth) + new string('░', barWidth - filledWidth);
                     string label = $"{attribute.Key,-15} [{bar}] {value,3}";
 
-                    screenRenderer.WriteAt(108, 17 + index, label, GameColorPalette.Normal);
+                    screenRenderer.WriteAt(x, 17 + index, label, GameColorPalette.Normal);
                     index++;
                 }
             }
 
-            // Footer
-            screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
-
-            screenRenderer.WriteAt(
-                7, 41,
-                "[UP/DOWN] Navigate",
-                GameColorPalette.Accent);
-
-            screenRenderer.WriteAt(
-                40, 41,
-                "[ENTER] Select",
-                GameColorPalette.Accent);
+            ScreenFrame.Controls(screenRenderer);
+            screenRenderer.WriteAt(7, ScreenFrame.ControlsTextY, "[UP/DOWN] Navigate", GameColorPalette.Accent);
+            screenRenderer.WriteAt(40, ScreenFrame.ControlsTextY, "[ENTER] Select", GameColorPalette.Accent);
         }
 
         public override void HandleInput(ConsoleKeyInfo key)

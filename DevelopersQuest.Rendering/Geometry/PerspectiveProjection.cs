@@ -2,10 +2,12 @@
 
 public class PerspectiveProjection
 {
+    /// <summary>Width / height of one pixel as it appears on screen. Half-blocks are square (1.0), quadrants are half as wide as tall (0.5).</summary>
+    public double PixelAspect { get; init; } = 1.0;
+
     public Vector2 Project(Vector3 point, Camera camera, int width, int height)
     {
-        const double characterAspectRatio = 1.0;
-        double aspectRatio = ((double)width / height) * characterAspectRatio;
+        double aspectRatio = ((double)width / height) * PixelAspect;
 
         double x = point.X - camera.Position.X;
         double y = point.Y - camera.Position.Y;

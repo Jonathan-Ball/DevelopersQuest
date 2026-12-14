@@ -17,6 +17,9 @@ public class SpectreConsoleRenderer
 
     // True when the real console no longer matches _front (first frame, after a resize, etc.)
     private bool _forceFullRedraw = true;
+    // Window size when the current frame started, to spot resizes.
+    private int _frameWindowWidth;
+    private int _frameWindowHeight;
 
     public bool BeginFrame()
     {
@@ -24,6 +27,14 @@ public class SpectreConsoleRenderer
         {
             _forceFullRedraw = true;   // console contents are unknown after a resize
             return false;
+        }
+
+        // A resize reflows whatever is on screen, so the last frame we drew can no longer be trusted.
+        if (Console.WindowWidth != _frameWindowWidth || Console.WindowHeight != _frameWindowHeight)
+        {
+            _forceFullRedraw = true;
+            _frameWindowWidth = Console.WindowWidth;
+            _frameWindowHeight = Console.WindowHeight;
         }
 
         Array.Fill(_back, Blank);
@@ -46,7 +57,7 @@ public class SpectreConsoleRenderer
         _frame.Clear();
 
         if (_forceFullRedraw)
-            _frame.Append("\e[?25l\e[0m\e[2J");   // hide cursor, reset style, clear screen
+            _frame.Append("\e[?25l\e[0m\e[2J\e[3J");
 
         for (int y = 0; y < Height; y++)
         {
@@ -94,7 +105,8 @@ public class SpectreConsoleRenderer
         Console.Out.Write(_frame.ToString());
         Console.Out.Flush();
 
-        _forceFullRedraw = false;
+        // If the window changed while we were writing, the frame landed on a reflowed screen, so draw it again in full.
+        _forceFullRedraw = Console.WindowWidth != _frameWindowWidth || Console.WindowHeight != _frameWindowHeight;
     }
 
     public void WriteAt(int x, int y, string text, Color? color = null, Color? background = null)
@@ -201,11 +213,72 @@ public class SpectreConsoleRenderer
 
         try
         {
+            Console.Write("\e[0m\e[2J\e[3J\e[H");
             Console.Write("\e[0m\e[2J\e[H");
             Console.Write(
                 $"Please enlarge the window to at least {Width}x{Height} " +
                 $"(currently {Console.WindowWidth}x{Console.WindowHeight}).");
         }
         catch (IOException) { }
+    }
+
+    /// <summary>A label on the left and a value right-aligned to the edge, joined by dots.</summary>
+    public void DrawRow(int x, int y, int width, string label, string value,
+        Color? labelColor = null, Color? valueColor = null)
+    {
+        WriteAt(x, y, label, labelColor ?? GameColorPalette.Normal);
+        WriteAt(x + width - value.Length, y, value, valueColor ?? GameColorPalette.Highlight);
+
+        int dots = width - label.Length - value.Length - 2;
+        if (dots > 0)
+            WriteAt(x + label.Length + 1, y, new string('.', dots), GameColorPalette.Secondary);
+    }
+
+    /// <summary>A horizontal line, optionally with a title: "── GENERAL ─────────".</summary>
+    public void DrawDivider(int x, int y, int width, string? title = null, Color? color = null)
+    {
+        Color c = color ?? GameColorPalette.Heading;
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            WriteAt(x, y, new string('─', width), c);
+            return;
+        }
+
+        string head = $"── {title.ToUpperInvariant()} ";
+        WriteAt(x, y, head + new string('─', Math.Max(0, width - head.Length)), c);
+    }
+
+    /// <summary>Word-wraps text to a width. Returns the number of lines used.</summary>
+    public int WriteWrapped(int x, int y, int width, string text, Color? color = null, int maxLines = int.MaxValue)
+    {
+        if (string.IsNullOrWhiteSpace(text) || width < 1)
+            return 0;
+
+        int lines = 0;
+        string line = string.Empty;
+
+        foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length > 0 && line.Length + 1 + word.Length > width)
+            {
+                WriteAt(x, y + lines, line, color);
+                lines++;
+                line = string.Empty;
+
+                if (lines >= maxLines)
+                    return lines;
+            }
+
+            line = line.Length == 0 ? word : line + " " + word;
+        }
+
+        if (line.Length > 0 && lines < maxLines)
+        {
+            WriteAt(x, y + lines, line, color);
+            lines++;
+        }
+
+        return lines;
     }
 }

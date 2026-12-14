@@ -6,13 +6,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace DevelopersQuest.Rendering
+namespace DevelopersQuest.Rendering.Renderers
 {
     public class WireframeRenderer
     {
         private PixelBuffer? _buffer;
         private const int Samples = 8;   // 4 or 8 coverage samples per pixel
-        private readonly PerspectiveProjection _projection = new();
+        private readonly PerspectiveProjection _projection = new() { PixelAspect = 0.5 };
         private readonly MeshRasterizer _rasterizer = new();
         private static readonly Vector3 _lightDirection = new Vector3(-0.3, 0.6, -0.7).Normalized();
         private const double _ambient = 0.2;
@@ -30,8 +30,8 @@ namespace DevelopersQuest.Rendering
         {
             Vector3[] transformedVertices = new Vector3[mesh.Vertices.Count];
 
-            int pixelWidth = width;
-            int pixelHeight = height * 2;   // two pixels per cell for half-blocks
+            int pixelWidth = width * 2;     // two pixels per cell across (quadrant blocks)
+            int pixelHeight = height * 2;   // two pixels per cell down
 
             if (_buffer == null || _buffer.Width != pixelWidth || _buffer.Height != pixelHeight)
                 _buffer = new PixelBuffer(pixelWidth, pixelHeight, Samples);

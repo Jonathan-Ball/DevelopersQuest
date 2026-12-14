@@ -151,7 +151,7 @@ namespace DevelopersQuest.Console
         }
         private void ShowInspectionItem(Item item)
         {
-            var screen = new ItemInspectionScreen(item);
+            var screen = new ItemInspectionOverlay(item);
 
             ScreenManager.Push(screen);
         }

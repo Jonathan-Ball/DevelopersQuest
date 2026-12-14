@@ -70,5 +70,8 @@
 
             return new Mesh(vertices, _edges, _faces) { BackfaceCulling = backfaceCulling };
         }
+
+        /// <summary>Builds the mesh exactly as authored: no recentring, no rescaling.</summary>
+        public Mesh BuildAsIs(bool backfaceCulling = true) => new Mesh(_vertices, _edges, _faces) { BackfaceCulling = backfaceCulling };
     }
 }

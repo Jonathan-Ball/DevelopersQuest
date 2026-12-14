@@ -6,8 +6,8 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
 {
     public enum InventoryPanel
     {
+        Inventory,
         Attributes,
         CombatStats,
-        Inventory
     }
 }

@@ -19,12 +19,23 @@ public static class ItemCatalog
             ItemCategory.Weapon, Rarity.Uncommon, Value: 80, Weight: 4.5,
             EquipmentType: EquipmentType.Weapon,
             CombatStatModifiers: [new(CombatStatTargetType.AttackDamage, 18, ModifierType.Flat)]),
+        
+        new(ItemType.SteelGreaves, "Godhand", "Yeah enough said...",
+            ItemCategory.Weapon, Rarity.Legendary, Value: 10000, Weight: 4.5,
+            EquipmentType: EquipmentType.Weapon,
+            CombatStatModifiers: [new(CombatStatTargetType.AttackDamage, 1000, ModifierType.Flat), new(CombatStatTargetType.MaxHealth, 1000, ModifierType.Flat)],
+            AttributeModifiers: [new(Character.Attribute.Strength, 10, ModifierType.Percentage)]),
 
         // Armour
         new(ItemType.IronHelmet, "Iron Helmet", "A crested iron helmet.",
             ItemCategory.Armor, Rarity.Common, Value: 40, Weight: 6,
             EquipmentType: EquipmentType.Helmet,
             CombatStatModifiers: [new(CombatStatTargetType.Armor, 8, ModifierType.Flat)]),
+
+        new(ItemType.SteelHelmet, "Steel Helmet", "A sturdy steel helmet with long cheek guards.",
+            ItemCategory.Armor, Rarity.Uncommon, Value: 100, Weight: 5.5,
+            EquipmentType: EquipmentType.Helmet,
+            CombatStatModifiers: [new(CombatStatTargetType.Armor, 14, ModifierType.Flat)]),
 
         // Consumables
         new(ItemType.LargeHealthPotion, "Large Health Potion", "Restores a great deal of health.",

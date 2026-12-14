@@ -87,8 +87,7 @@ namespace DevelopersQuest.Console.UI.Core
 
                 Current?.Update();
 
-                if (System.Console.KeyAvailable)
-                    Current?.HandleInput(System.Console.ReadKey(true));
+                if (System.Console.KeyAvailable) Current?.HandleInput(System.Console.ReadKey(true));
 
                 Thread.Sleep(16);
             }

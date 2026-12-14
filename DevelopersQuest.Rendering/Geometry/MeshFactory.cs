@@ -307,8 +307,32 @@ public static class MeshFactory
     }
     public static Mesh CreateIronHelmet()
     {
-        const int segments = 24;
+        const int S = 2;                 // segment multiplier (24 -> 48 around the ring)
+        const int Sub = 2;               // each original profile band is split into this many
+        const int segments = 24 * S;
         var b = new MeshBuilder();
+
+        // Dents: (angle, y, angular width, vertical width, depth as a fraction of the radius).
+        // Index 18 of 24 is the front, so two of these now sit on the visible front dome.
+        (double Angle, double Y, double AngleWidth, double YWidth, double Depth)[] dents =
+        [
+            (18 * 2 * Math.PI / 24,  0.95, 0.30, 0.28, 0.09),   // front dome, just above the brow
+        (15.5 * 2 * Math.PI / 24, 1.15, 0.28, 0.25, 0.08),  // front-left of the dome
+        ( 3 * 2 * Math.PI / 24, -0.10, 0.30, 0.40, 0.08)    // side of the cheek
+        ];
+
+        double Dent(double angle, double y)
+        {
+            double total = 0;
+            foreach (var d in dents)
+            {
+                double da = Math.Abs(angle - d.Angle);
+                da = Math.Min(da, 2 * Math.PI - da);
+                double dy = y - d.Y;
+                total += d.Depth * Math.Exp(-Math.Pow(da / d.AngleWidth, 2) - Math.Pow(dy / d.YWidth, 2));
+            }
+            return total;
+        }
 
         int Ring(double y, double radius)
         {
@@ -316,7 +340,8 @@ public static class MeshFactory
             for (int i = 0; i < segments; i++)
             {
                 double angle = 2 * Math.PI * i / segments;
-                int index = b.AddVertex(new(Math.Cos(angle) * radius, y, Math.Sin(angle) * radius));
+                double r = radius * (1 - Dent(angle, y));
+                int index = b.AddVertex(new(Math.Cos(angle) * r, y, Math.Sin(angle) * r));
                 if (i == 0) start = index;
             }
             return start;
@@ -343,8 +368,8 @@ public static class MeshFactory
             }
         }
 
-        // Skull profile: (y, radius). Fullest around the brow, closing to a rounded point.
-        (double Y, double Radius)[] profile =
+        // Original skull profile: (y, radius).
+        (double Y, double Radius)[] baseProfile =
         [
             (-1.30, 0.80),
         (-0.90, 0.86),
@@ -356,17 +381,87 @@ public static class MeshFactory
         ( 1.55, 0.26)
         ];
 
+        // Split every band into Sub bands by interpolating, so the shape is unchanged.
+        var profileList = new List<(double Y, double Radius)>();
+        for (int p = 0; p < baseProfile.Length - 1; p++)
+        {
+            for (int s = 0; s < Sub; s++)
+            {
+                double t = (double)s / Sub;
+                profileList.Add((
+                    baseProfile[p].Y + (baseProfile[p + 1].Y - baseProfile[p].Y) * t,
+                    baseProfile[p].Radius + (baseProfile[p + 1].Radius - baseProfile[p].Radius) * t));
+            }
+        }
+        profileList.Add(baseProfile[^1]);
+        var profile = profileList.ToArray();
+
         int[] rings = profile.Select(p => Ring(p.Y, p.Radius)).ToArray();
 
-        // Front of the helmet faces -Z, which is vertex index 18 of 24.
-        // Bands 0-1 (chin to cheek) get a narrow opening, bands 2-3 (eyes) a wide one.
-        // Band 4 and above are closed, which forms the brow.
-        static (int First, int Last)? Opening(int band) => band switch
+        // Vertex at an ORIGINAL ring number and ORIGINAL segment number.
+        int V(int origRing, int origSeg) => rings[origRing * Sub] + origSeg * S;
+
+        // Front of the helmet faces -Z. Openings are defined on the original 24-segment grid
+        // and scaled up: quads First..Last (original) become First*S .. (Last+1)*S - 1.
+        static (int First, int Last)? Opening(int band)
         {
-            <= 1 => (16, 19),
-            <= 3 => (15, 20),
-            _ => null
-        };
+            int orig = band / Sub;
+            return orig switch
+            {
+                <= 1 => (16 * S, 20 * S - 1),
+                <= 3 => (15 * S, 21 * S - 1),
+                _ => null
+            };
+        }
+
+        static int Hash(int a, int c)
+        {
+            unchecked
+            {
+                uint h = (uint)(a * 374761393 + c * 668265263);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return (int)((h ^ (h >> 16)) & 0x7FFFFFFF);
+            }
+        }
+
+        // Wear, weighted towards the front so it shows in the inspection view.
+        // Only iron-family materials, so everything stays the same metal.
+        static Material Surface(int band, int i)
+        {
+            // How close this quad is to the front (1 = dead centre, 0 = 14+ segments away).
+            const int front = 18 * S - 1;
+            int d = Math.Abs(i - front);
+            d = Math.Min(d, 24 * S - d);
+            double w = Math.Max(0, 1 - d / 14.0);
+
+            // Worn edges: bright scraped metal on the quads framing the visor and brow.
+            bool aroundVisor = (band >= 4 * Sub && band <= 4 * Sub + 1 && i >= 14 * S && i < 22 * S)
+                            || (band >= 2 * Sub && band < 4 * Sub && (i == 15 * S - 2 || i == 15 * S - 1 || i == 21 * S || i == 21 * S + 1));
+            if (aroundVisor && Hash(band, i + 300) % 100 < 70)
+                return Material.IronScraped;
+
+            // Rust: low down and around the sides, kept light
+            if (band < 3 * Sub
+                && Hash(band / 2 + 100, i / 3) % 100 < 16
+                && Hash(band, i + 500) % 100 < 60)
+                return Material.RustIron;
+
+            // Scuffs: bright worn iron, much more common on the front
+            if (Hash(band / 2 + 200, i / 3) % 100 < 8 + (int)(32 * w)
+                && Hash(band, i + 900) % 100 < 60)
+                return Material.IronScraped;
+
+            // Dings and grime: darker iron patches (not lines), also front-weighted
+            if (Hash(band / 2 + 400, i / 2) % 100 < 6 + (int)(22 * w)
+                && Hash(band, i + 700) % 100 < 55)
+                return Material.IronDark;
+
+            return band < Sub ? Material.IronDark : Material.Iron;
+        }
+
+        // Small chip out of the bottom rim at the back.
+        static bool IsChipped(int band, int i) =>
+            band == 0 && i is 7 or 8;
 
         for (int k = 0; k < profile.Length - 1; k++)
         {
@@ -378,9 +473,12 @@ public static class MeshFactory
                 if (opening is { } o && i >= o.First && i <= o.Last)
                     continue;
 
+                if (IsChipped(k, i))
+                    continue;
+
                 int next = (i + 1) % segments;
                 b.AddQuad(rings[k] + i, rings[k] + next, rings[k + 1] + next, rings[k + 1] + i,
-                          k <= 0 ? Material.IronDark : Material.Iron, inside);
+                          Surface(k, i), inside);
             }
 
             // Rim lines up both sides of the opening
@@ -391,12 +489,13 @@ public static class MeshFactory
             }
         }
 
-        // Rim along the brow (top of the opening) and the step where the opening narrows
-        for (int i = 15; i <= 20; i++)
-            b.AddEdge(rings[4] + i, rings[4] + i + 1, Material.Metal);
+        // Rim along the brow (top of the opening): original ring 4, segments 15..21
+        for (int i = 15 * S; i < 21 * S; i++)
+            b.AddEdge(rings[4 * Sub] + i, rings[4 * Sub] + i + 1, Material.Metal);
 
-        b.AddEdge(rings[2] + 15, rings[2] + 16, Material.Metal);
-        b.AddEdge(rings[2] + 20, rings[2] + 21, Material.Metal);
+        // The step where the opening narrows: original ring 2
+        b.AddEdge(V(2, 15), V(2, 16), Material.Metal);
+        b.AddEdge(V(2, 20), V(2, 21), Material.Metal);
 
         // Top cap
         int capTip = b.AddVertex(new(0, 1.68, 0));
@@ -404,19 +503,300 @@ public static class MeshFactory
             b.AddTriangle(capTip, rings[^1] + i, rings[^1] + (i + 1) % segments, Material.Iron, new(0, 1.2, 0));
 
         // Low ridge along the top, front to back. Points are (z, y).
-        (double Z, double Y)[] ridge = [(-0.55, 1.15), (-0.30, 1.50), (0.10, 1.72), (0.55, 1.35), (0.82, 0.75)];
+        // Front end slightly knocked back, otherwise close to the original.
+        (double Z, double Y)[] ridge = [(-0.50, 1.12), (-0.28, 1.45), (0.10, 1.66), (0.55, 1.35), (0.82, 0.75)];
         Slab(
             ridge.Select(p => new Vector3(-0.045, p.Y, p.Z)).ToArray(),
             ridge.Select(p => new Vector3(0.045, p.Y, p.Z)).ToArray(),
             Material.IronDark, Material.IronDark, new(0, 1.2, 0));
 
-        // Neck guard: plate at the back that flares outwards and downwards
-        Slab(
-            [new(-0.62, -0.30, 0.90), new(0.62, -0.30, 0.90), new(0.82, -1.55, 1.20), new(-0.82, -1.55, 1.20)],
-            [new(-0.58, -0.30, 0.80), new(0.58, -0.30, 0.80), new(0.76, -1.55, 1.08), new(-0.76, -1.55, 1.08)],
-            Material.IronDark, Material.Iron, new(0, -0.9, 0.95));
+        // Neck guard: a curved plate wrapping the back of the skull, built from rows of lames.
+        // It's wider and flares further out towards the hem, with a ragged bottom edge and wear to match the skull.
+        const int guardRows = 5;
+        const int guardCols = 10;
+        const double guardThickness = 0.07;
+
+        double GuardY(int r, int c)
+        {
+            double y = -0.30 - 1.25 * r / guardRows;
+            if (r == guardRows)
+                y -= 0.09 * (Hash(c, 77) % 100) / 100.0;   // ragged hem
+            return y;
+        }
+
+        double GuardAngle(int r, int c)
+        {
+            double t = (double)r / guardRows;
+            double half = (50 + 12 * t) * Math.PI / 180;   // wraps further round at the bottom
+            return Math.PI / 2 - half + 2 * half * c / guardCols;   // PI/2 is the back (+Z)
+        }
+
+        double GuardRadius(int r, int c)
+        {
+            double t = (double)r / guardRows;
+            double radius = 0.97 + 0.25 * Math.Pow(t, 1.3);   // flares out
+            double a = GuardAngle(r, c);
+            double y = GuardY(r, c);
+            double dent = 0.08 * Math.Exp(-Math.Pow((a - 100 * Math.PI / 180) / 0.3, 2) - Math.Pow((y + 0.9) / 0.3, 2));
+            return radius * (1 - dent);
+        }
+
+        Vector3 GuardPoint(int r, int c, double inset) =>
+            new(Math.Cos(GuardAngle(r, c)) * (GuardRadius(r, c) - inset),
+                GuardY(r, c),
+                Math.Sin(GuardAngle(r, c)) * (GuardRadius(r, c) - inset));
+
+        static Material GuardSurface(int r, int c)
+        {
+            if (Hash(r + 300, c / 2) % 100 < 14 + 8 * r && Hash(r, c + 610) % 100 < 65)
+                return Material.RustIron;
+            if (Hash(r + 50, c / 2) % 100 < 14 && Hash(r, c + 920) % 100 < 60)
+                return Material.IronScraped;
+            if (Hash(r + 80, c) % 100 < 12)
+                return Material.IronDark;
+            return Material.Iron;
+        }
+
+        int[,] outer = new int[guardRows + 1, guardCols + 1];
+        int[,] inner = new int[guardRows + 1, guardCols + 1];
+
+        for (int r = 0; r <= guardRows; r++)
+            for (int c = 0; c <= guardCols; c++)
+            {
+                outer[r, c] = b.AddVertex(GuardPoint(r, c, 0));
+                inner[r, c] = b.AddVertex(GuardPoint(r, c, guardThickness));
+            }
+
+        for (int r = 0; r < guardRows; r++)
+        {
+            double yMid = (GuardY(r, 0) + GuardY(r + 1, 0)) / 2;
+
+            for (int c = 0; c < guardCols; c++)
+            {
+                double aMid = (GuardAngle(r, c) + GuardAngle(r, c + 1)) / 2;
+
+                // Outer face: normal points away from the helmet's axis
+                b.AddQuad(outer[r, c], outer[r, c + 1], outer[r + 1, c + 1], outer[r + 1, c],
+                          GuardSurface(r, c), new(0, yMid, 0));
+
+                // Inner face: normal points back towards the axis
+                b.AddQuad(inner[r, c], inner[r, c + 1], inner[r + 1, c + 1], inner[r + 1, c],
+                          Material.IronDark, new(Math.Cos(aMid) * 2.5, yMid, Math.Sin(aMid) * 2.5));
+            }
+
+            // Both side edges
+            foreach (int c in new[] { 0, guardCols })
+                b.AddQuad(outer[r, c], outer[r + 1, c], inner[r + 1, c], inner[r, c],
+                          Material.IronDark, new(0, yMid, 1.1));
+
+            // Lines between the lames
+            if (r > 0)
+                for (int c = 0; c < guardCols; c++)
+                    b.AddEdge(outer[r, c], outer[r, c + 1], Material.Iron);
+        }
+
+        // Top and bottom rims
+        for (int c = 0; c < guardCols; c++)
+        {
+            b.AddQuad(outer[0, c], outer[0, c + 1], inner[0, c + 1], inner[0, c],
+                      Material.IronDark, new(0, -1.5, 0));
+            b.AddQuad(outer[guardRows, c], outer[guardRows, c + 1], inner[guardRows, c + 1], inner[guardRows, c],
+                      Material.IronDark, new(0, 0, 0));
+            b.AddEdge(outer[guardRows, c], outer[guardRows, c + 1], Material.Metal);
+        }
 
         return b.Build(fitSize: 2.8);
+    }
+    public static Mesh CreateSteelHelmet()
+    {
+        const int S = 2;                 // segment multiplier (24 -> 48 around the ring)
+        const int Sub = 2;               // each original profile band is split into this many
+        const int segments = 24 * S;
+        const int front = 18 * S;        // ring vertex facing -Z
+        const int back = 6 * S;          // ring vertex facing +Z
+        var b = new MeshBuilder();
+
+        // Two faint dents: (angle, y, angular width, vertical width, depth as a fraction of the radius).
+        (double Angle, double Y, double AngleWidth, double YWidth, double Depth)[] dents =
+        [
+            (17 * 2 * Math.PI / 24,  1.00, 0.30, 0.28, 0.05),   // front dome
+        (22.5 * 2 * Math.PI / 24, -0.80, 0.25, 0.30, 0.06)  // cheek guard
+        ];
+
+        double Dent(double angle, double y)
+        {
+            double total = 0;
+            foreach (var d in dents)
+            {
+                double da = Math.Abs(angle - d.Angle);
+                da = Math.Min(da, 2 * Math.PI - da);
+                double dy = y - d.Y;
+                total += d.Depth * Math.Exp(-Math.Pow(da / d.AngleWidth, 2) - Math.Pow(dy / d.YWidth, 2));
+            }
+            return total;
+        }
+
+        int Ring(double y, double radius)
+        {
+            int start = -1;
+            for (int i = 0; i < segments; i++)
+            {
+                double angle = 2 * Math.PI * i / segments;
+                double r = radius * (1 - Dent(angle, y));
+                int index = b.AddVertex(new(Math.Cos(angle) * r, y, Math.Sin(angle) * r));
+                if (i == 0) start = index;
+            }
+            return start;
+        }
+
+        // Extrudes a convex polygon between a front and back copy (fan from vertex 0).
+        void Slab(Vector3[] frontFace, Vector3[] backFace, Material material, Material edgeMaterial, Vector3 inside)
+        {
+            int[] f = frontFace.Select(b.AddVertex).ToArray();
+            int[] k = backFace.Select(b.AddVertex).ToArray();
+            int n = f.Length;
+
+            for (int i = 1; i < n - 1; i++)
+            {
+                b.AddTriangle(f[0], f[i], f[i + 1], material, inside);
+                b.AddTriangle(k[0], k[i], k[i + 1], material, inside);
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                int next = (i + 1) % n;
+                b.AddQuad(f[i], f[next], k[next], k[i], material, inside);
+                b.AddEdge(f[i], f[next], edgeMaterial);
+            }
+        }
+
+        // Skull profile: (y, radius). The dome matches the iron helmet; the bottom three bands
+        // continue down and curve in, and become the cheek guards.
+        (double Y, double Radius)[] baseProfile =
+        [
+            (-1.60, 0.62),
+        (-1.20, 0.74),
+        (-0.70, 0.85),
+        (-0.25, 0.93),
+        ( 0.10, 0.95),
+        ( 0.55, 0.90),
+        ( 0.95, 0.76),
+        ( 1.30, 0.52),
+        ( 1.55, 0.26)
+        ];
+
+        var profileList = new List<(double Y, double Radius)>();
+        for (int p = 0; p < baseProfile.Length - 1; p++)
+        {
+            for (int s = 0; s < Sub; s++)
+            {
+                double t = (double)s / Sub;
+                profileList.Add((
+                    baseProfile[p].Y + (baseProfile[p + 1].Y - baseProfile[p].Y) * t,
+                    baseProfile[p].Radius + (baseProfile[p + 1].Radius - baseProfile[p].Radius) * t));
+            }
+        }
+        profileList.Add(baseProfile[^1]);
+        var profile = profileList.ToArray();
+
+        int[] rings = profile.Select(p => Ring(p.Y, p.Radius)).ToArray();
+
+        // Which quads exist. Bands 0-7 are the lower part (cheek guards and eye slit), 8+ is the closed dome.
+        //   bands 6-7: eye slit, wide opening in the front
+        //   bands 4-5: open face, full ring kept to the sides and back
+        //   bands 0-3: only the two cheek guards (tapering) and a short back plate remain
+        static int OpenHalf(int band) => band switch { >= 8 => 0, >= 6 => 8, _ => 6 };
+        static int PlateWidth(int band) => band switch { 0 => 2, 1 => 3, 2 => 5, 3 => 7, _ => 99 };
+        static int BackHalf(int band) => band switch { 0 => 0, 1 => 5, 2 => 8, 3 => 10, _ => 99 };
+
+        static double Dist(double a, double c)
+        {
+            double d = Math.Abs(a - c);
+            return Math.Min(d, segments - d);
+        }
+
+        static bool Keep(int band, int i)
+        {
+            double centre = i + 0.5;
+            int h = OpenHalf(band);
+            double df = Dist(centre, front);
+
+            if (df < h) return false;                 // the opening
+            if (band >= 4) return true;               // full ring
+            return df < h + PlateWidth(band) || Dist(centre, back) < BackHalf(band);
+        }
+
+        static int Hash(int a, int c)
+        {
+            unchecked
+            {
+                uint h = (uint)(a * 374761393 + c * 668265263);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return (int)((h ^ (h >> 16)) & 0x7FFFFFFF);
+            }
+        }
+
+        // Light wear: a little rust low down, a few dull dings. Mostly clean steel.
+        static Material Surface(int band, int i)
+        {
+            if (band < 6
+                && Hash(band / 2 + 100, i / 3) % 100 < 9
+                && Hash(band, i + 500) % 100 < 60)
+                return Material.RustSteel;
+
+            if (Hash(band / 2 + 400, i / 2) % 100 < 7
+                && Hash(band, i + 700) % 100 < 55)
+                return Material.SteelDark;
+
+            return Material.Steel;
+        }
+
+        for (int k = 0; k < profile.Length - 1; k++)
+        {
+            Vector3 inside = new(0, (profile[k].Y + profile[k + 1].Y) / 2, 0);
+
+            for (int i = 0; i < segments; i++)
+            {
+                if (!Keep(k, i))
+                    continue;
+
+                int next = (i + 1) % segments;
+                b.AddQuad(rings[k] + i, rings[k] + next, rings[k + 1] + next, rings[k + 1] + i,
+                          Surface(k, i), inside);
+            }
+
+            // Rim lines down both sides of the opening
+            int h = OpenHalf(k);
+            if (h > 0 && k < 8)
+            {
+                b.AddEdge(rings[k] + front - h, rings[k + 1] + front - h, Material.Metal);
+                b.AddEdge(rings[k] + front + h, rings[k + 1] + front + h, Material.Metal);
+            }
+        }
+
+        // Rim along the brow (top of the eye slit)
+        for (int i = front - 8; i < front + 8; i++)
+            b.AddEdge(rings[8] + i, rings[8] + i + 1, Material.Metal);
+
+        // The step where the slit narrows to the open face
+        for (int i = front - 8; i < front - 6; i++)
+            b.AddEdge(rings[6] + i, rings[6] + i + 1, Material.Metal);
+        for (int i = front + 6; i < front + 8; i++)
+            b.AddEdge(rings[6] + i, rings[6] + i + 1, Material.Metal);
+
+        // Top cap
+        int capTip = b.AddVertex(new(0, 1.68, 0));
+        for (int i = 0; i < segments; i++)
+            b.AddTriangle(capTip, rings[^1] + i, rings[^1] + (i + 1) % segments, Material.Steel, new(0, 1.2, 0));
+
+        // Crest along the top, front to back. Points are (z, y).
+        (double Z, double Y)[] ridge = [(-0.50, 1.12), (-0.28, 1.45), (0.10, 1.66), (0.55, 1.35), (0.82, 0.75)];
+        Slab(
+            ridge.Select(p => new Vector3(-0.045, p.Y, p.Z)).ToArray(),
+            ridge.Select(p => new Vector3(0.045, p.Y, p.Z)).ToArray(),
+            Material.SteelDark, Material.SteelDark, new(0, 1.2, 0));
+
+        return b.Build(fitSize: 3.0);
     }
     public static Mesh CreateHealthPotion()
     {

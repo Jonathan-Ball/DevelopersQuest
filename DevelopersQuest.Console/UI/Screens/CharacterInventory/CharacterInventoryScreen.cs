@@ -8,15 +8,30 @@ using DevelopersQuest.Core.Items.Consumables;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 using DevelopersQuest.Rendering.Colors;
+using DevelopersQuest.Rendering.Renderers;
 using DevelopersQuest.Rendering.Terminal;
+using Spectre.Console;
+using static PlayerModelFactory;
 
 namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
 {
     public class CharacterInventoryScreen : Screen
     {
-        public event Action<Item> OnInspectItem;
+        private const int AttributesPanelWidth = 50;
+        private const int CombatStatsPanelWidth = 50;
+        private const int InventoryPanelX = ConsoleLayout.Margin;
+        private const int InventoryPanelWidth = ConsoleLayout.ContentWidth - AttributesPanelWidth - CombatStatsPanelWidth - 4;
+        private const int AttributesPanelX = InventoryPanelX + InventoryPanelWidth + 2;
+        private const int CombatStatsPanelX = AttributesPanelX + AttributesPanelWidth + 2;
+        private const int InventoryListX = InventoryPanelX + 4;
+        private const int EquippedAreaX = InventoryPanelX + 44;
+        private const int InventoryListTopRow = 13;      // first item row; the row above is kept for the "more above" marker
+        private const int InventoryListRowCount = 28;    // rows 14 to 42; the row below is kept for the "more below" marker
 
-        private InventoryPanel _selectedPanel = InventoryPanel.Attributes;
+
+        public event Action<Item>? OnInspectItem;
+
+        private InventoryPanel _selectedPanel = InventoryPanel.Inventory;
         private readonly Character _character;
         private readonly CombatEngine _combatEngine;
         private CalculatedCharacterStats _calculatedStats;
@@ -24,7 +39,8 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
         private readonly NavigationController<DevelopersQuest.Core.Character.Attribute> _attributeNavigation;
         private readonly NavigationController<CombatStatType> _combatStatNavigation;
         private readonly NavigationController<InventoryItem> _inventoryNavigation;
-        private InventoryFocus _selectedInventoryFocus = InventoryFocus.Equipped;
+        private InventoryFocus _selectedInventoryFocus = InventoryFocus.Inventory;
+        private readonly PlayerModelRenderer _modelRenderer = new();
 
         public CharacterInventoryScreen(Character character, CombatEngine combatEngine)
         {
@@ -42,6 +58,9 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             _combatStatNavigation = new NavigationController<CombatStatType>(combatStatItems);
             //_equipmentNavigation = new NavigationController<EquipmentItem>(attributeItems);
             _inventoryNavigation = new NavigationController<InventoryItem>(inventoryItems);
+
+            _inventoryNavigation.VisibleCount = InventoryListRowCount; 
+            _inventoryNavigation.WrapAround = false;
         }
 
         private void TESTInventory()
@@ -50,22 +69,24 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SmallHealthPotion), 3);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.IronSword), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SteelSword), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SteelGreaves), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.LargeHealthPotion), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SmallManaPotion), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.LargeManaPotion), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.LargePoisonVial), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SmallPoisonVial), 1);
             _character.Inventory.AddItem(ItemCatalog.Create(ItemType.IronHelmet), 1);
+            _character.Inventory.AddItem(ItemCatalog.Create(ItemType.SteelHelmet), 1);
         }
 
         private void MoveToPreviousPanel()
         {
-            if (_selectedPanel > InventoryPanel.Attributes)
+            if (_selectedPanel > InventoryPanel.Inventory)
                 _selectedPanel--;
         }
         private void MoveToNextPanel()
         {
-            if (_selectedPanel < InventoryPanel.Inventory)
+            if (_selectedPanel < InventoryPanel.CombatStats)
                 _selectedPanel++;
         }
         public override void HandleInput(ConsoleKeyInfo key)
@@ -114,16 +135,28 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
                     _isInventoryFocused = false;
                     break;
                 case ConsoleKey.LeftArrow:
-                    _selectedInventoryFocus = InventoryFocus.Equipped;
-                    break;
-                case ConsoleKey.RightArrow:
                     _selectedInventoryFocus = InventoryFocus.Inventory;
                     break;
+                case ConsoleKey.RightArrow:
+                    _selectedInventoryFocus = InventoryFocus.Equipped;
+                    break;
                 case ConsoleKey.UpArrow:
-                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveUp();
+                    if (_isInventoryFocused && _selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveUp();
                     break;
                 case ConsoleKey.DownArrow:
-                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveDown();
+                    if (_isInventoryFocused && _selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveDown();
+                    break;
+                case ConsoleKey.PageUp:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.PageUp();
+                    break;
+                case ConsoleKey.PageDown:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.PageDown();
+                    break;
+                case ConsoleKey.Home:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveToStart();
+                    break;
+                case ConsoleKey.End:
+                    if (_selectedInventoryFocus == InventoryFocus.Inventory) _inventoryNavigation.MoveToEnd();
                     break;
                 case ConsoleKey.I:
                     if (_selectedInventoryFocus == InventoryFocus.Inventory && _inventoryNavigation.SelectedItem != null) OnInspectItem?.Invoke(_inventoryNavigation.SelectedItem.Value.Item);
@@ -164,14 +197,14 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
         }
         private void RenderHeader(SpectreConsoleRenderer screenRenderer)
         {
-            screenRenderer.DrawPanel(2, 1, 156, 6, "Developers Quest");
+            screenRenderer.DrawPanel(ConsoleLayout.Margin, ConsoleLayout.HeaderY, ConsoleLayout.ContentWidth, ConsoleLayout.HeaderHeight, "Developers Quest");
             screenRenderer.WriteAt(5, 3, $"CHARACTER: {_character.Name.ToUpper()}", GameColorPalette.Heading);
-            screenRenderer.WriteAt(110, 3, $"LEVEL: {_character.Level}", GameColorPalette.Accent);
+            screenRenderer.WriteAt(150, 3, $"LEVEL: {_character.Level}", GameColorPalette.Accent);
             screenRenderer.WriteAt(5, 4, $"Carry Capacity: {_character.CarryCapacity:0.0} kg", GameColorPalette.Normal);
         }
         private void RenderAttributes(SpectreConsoleRenderer screenRenderer)
         {
-            screenRenderer.DrawPanel(2, 8, 38, 30, "Base Attributes", _selectedPanel == InventoryPanel.Attributes);
+            screenRenderer.DrawPanel(AttributesPanelX, ConsoleLayout.BodyY, AttributesPanelWidth, ConsoleLayout.BodyHeight, "Base Attributes", _selectedPanel == InventoryPanel.Attributes);
 
             int index = 0;
 
@@ -183,10 +216,10 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
                 var isSelected = _attributeNavigation.SelectedItem?.Value == attribute.Key;
                 var color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
 
-                screenRenderer.WriteAt(5, 12 + index, $"{attribute.Key,-14}", color);
-                screenRenderer.WriteAt(20, 12 + index, $"{baseValue,4}", color);
-                screenRenderer.WriteAt(25, 12 + index, $"{(bonus >= 0 ? "+" : "")}{bonus,4}", bonus > 0 ? GameColorPalette.Bonus : bonus < 0 ? GameColorPalette.Negative : GameColorPalette.Secondary);
-                screenRenderer.WriteAt(31, 12 + index, $"={calculatedValue,4}", isSelected ? GameColorPalette.Heading : GameColorPalette.Normal);
+                screenRenderer.WriteAt(AttributesPanelX + 5, 12 + index, $"{attribute.Key,-14}", color);
+                screenRenderer.WriteAt(AttributesPanelX + 22, 12 + index, $"{baseValue,4}", color);
+                screenRenderer.WriteAt(AttributesPanelX + 28, 12 + index, $"{(bonus >= 0 ? "+" : "")}{bonus,4}", bonus > 0 ? GameColorPalette.Bonus : bonus < 0 ? GameColorPalette.Negative : GameColorPalette.Secondary);
+                screenRenderer.WriteAt(AttributesPanelX + 35, 12 + index, $"={calculatedValue,4}", isSelected ? GameColorPalette.Heading : GameColorPalette.Normal);
 
                 index++;
             }
@@ -200,14 +233,13 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
 
                 if (bonus != 0)
                 {
-                    screenRenderer.WriteAt(5, 24, "── Attribute Bonuses ──────────", GameColorPalette.Heading);
-                    // Item bonus details will go here later.
+                    screenRenderer.WriteAt(AttributesPanelX + 5, 24, "── Attribute Bonuses ──────────", GameColorPalette.Heading);
                 }
             }
         }
         private void RenderCombatStats(SpectreConsoleRenderer screenRenderer)
         {
-            screenRenderer.DrawPanel(42, 8, 38, 30, "Combat Stats", _selectedPanel == InventoryPanel.CombatStats);
+            screenRenderer.DrawPanel(CombatStatsPanelX, ConsoleLayout.BodyY, CombatStatsPanelWidth, ConsoleLayout.BodyHeight, "Combat Stats", _selectedPanel == InventoryPanel.CombatStats);
 
             var selectedStat = _combatStatNavigation.SelectedItem?.Value;
 
@@ -227,79 +259,87 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
                 var isSelected = selectedStat == stat.Key;
                 var color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
 
-                screenRenderer.WriteAt(46, 12 + index * 2, $"{stat.Key.GetDescription(),-20}", color);
-                screenRenderer.WriteAt(68, 12 + index * 2, $"{stat.Value,5}", isSelected ? GameColorPalette.Heading : GameColorPalette.Normal);
+                screenRenderer.WriteAt(CombatStatsPanelX + 4, 12 + index * 2, $"{stat.Key.GetDescription(),-20}", color);
+                screenRenderer.WriteAt(CombatStatsPanelX + 32, 12 + index * 2, $"{stat.Value,5}", isSelected ? GameColorPalette.Heading : GameColorPalette.Normal);
 
                 index++;
             }
 
-            screenRenderer.WriteAt(46, 24, $"── {selectedStat?.GetDescription()} Bonuses ──", GameColorPalette.Heading);
+            screenRenderer.WriteAt(CombatStatsPanelX + 4, 24, $"── {selectedStat?.GetDescription()} Bonuses ──", GameColorPalette.Heading);
 
-            //TODO what is this shit
             if (selectedStat == CombatStatType.AttackDamage)
             {
-                screenRenderer.WriteAt(46, 26, "Iron Longsword", GameColorPalette.Normal);
-                screenRenderer.WriteAt(72, 26, "+15", GameColorPalette.Bonus);
-                screenRenderer.WriteAt(46, 27, "Enchantment", GameColorPalette.Normal);
-                screenRenderer.WriteAt(72, 27, "+10%", GameColorPalette.Bonus);
+                screenRenderer.WriteAt(CombatStatsPanelX + 4, 26, "Iron Longsword", GameColorPalette.Normal);
+                screenRenderer.WriteAt(CombatStatsPanelX + 30, 26, "+15", GameColorPalette.Bonus);
+                screenRenderer.WriteAt(CombatStatsPanelX + 4, 27, "Enchantment", GameColorPalette.Normal);
+                screenRenderer.WriteAt(CombatStatsPanelX + 30, 27, "+10%", GameColorPalette.Bonus);
             }
         }
         private void RenderInventory(SpectreConsoleRenderer screenRenderer)
         {
-            screenRenderer.DrawPanel(82, 8, 76, 30, "Inventory", _selectedPanel == InventoryPanel.Inventory);
+            screenRenderer.DrawPanel(InventoryPanelX, ConsoleLayout.BodyY, InventoryPanelWidth, ConsoleLayout.BodyHeight, "Inventory", _selectedPanel == InventoryPanel.Inventory);
 
-            screenRenderer.WriteAt(86, 11, "EQUIPPED", _selectedInventoryFocus == InventoryFocus.Equipped && _isInventoryFocused ? GameColorPalette.Heading : GameColorPalette.Highlight);
-            screenRenderer.WriteAt(86, 12, "------------------------------", GameColorPalette.Normal);
-
-
-
-
-            screenRenderer.WriteAt(122, 11, "INVENTORY", _selectedInventoryFocus == InventoryFocus.Inventory && _isInventoryFocused ? GameColorPalette.Heading : GameColorPalette.Highlight);
-            screenRenderer.WriteAt(122, 12, "------------------------------", GameColorPalette.Normal);
+            screenRenderer.WriteAt(InventoryListX, 11, "INVENTORY ITEMS", _selectedInventoryFocus == InventoryFocus.Inventory && _isInventoryFocused ? GameColorPalette.Heading : GameColorPalette.Highlight);
+            screenRenderer.WriteAt(InventoryListX, 12, "------------------------------", GameColorPalette.Normal);
 
             var selectedItem = _inventoryNavigation.SelectedItem?.Value;
 
             int index = 0;
-
-            foreach (var item in _inventoryNavigation.Items)
+            foreach (var visible in _inventoryNavigation.VisibleItems)
             {
-                var isSelected = _isInventoryFocused && _selectedInventoryFocus == InventoryFocus.Inventory && selectedItem == item.Value;
+                int row = InventoryListTopRow + (visible.Index - _inventoryNavigation.ScrollOffset);
+                var isSelected = _isInventoryFocused && _selectedInventoryFocus == InventoryFocus.Inventory && visible.IsSelected;
+                var rarityColor = GameColorPalette.ForRarity(visible.Item.Value.Item.Rarity);
 
-                var color = isSelected ? GameColorPalette.Highlight : GameColorPalette.Normal;
+                if (isSelected)
+                    screenRenderer.FillRect(InventoryListX, row, 40, 1, ' ', null, GameColorPalette.SelectionBackground);
 
-                screenRenderer.WriteAt(122, 13 + index, $"{item.Label,-16} x{item.Value.Quantity}", color);
+                Color? background = isSelected ? GameColorPalette.SelectionBackground : null;
 
-                index++;
+                screenRenderer.WriteAt(InventoryListX, row, $"{(isSelected ? "> " : "  ")}{visible.Item.Label,-24}", rarityColor, background);
+                screenRenderer.WriteAt(InventoryListX + 28, row, $"x{visible.Item.Value.Quantity}", isSelected ? GameColorPalette.Highlight : GameColorPalette.Secondary, background);
             }
+
+            if (_inventoryNavigation.HasMoreAbove)
+                screenRenderer.WriteAt(InventoryListX, InventoryListTopRow - 1, "▲ more", GameColorPalette.Secondary);
+
+            if (_inventoryNavigation.HasMoreBelow)
+                screenRenderer.WriteAt(InventoryListX, InventoryListTopRow + InventoryListRowCount, "▼ more", GameColorPalette.Secondary);
+
+            _modelRenderer.SetShape(PlayerBodyShape.FromAttributes(_calculatedStats.Attributes));
+            _modelRenderer.Render(screenRenderer, EquippedAreaX - 2, 11, 54, 30);
         }
         private void RenderFooter(SpectreConsoleRenderer screenRenderer)
         {
-            screenRenderer.DrawPanel(2, 39, 156, 5, "Controls");
+            ScreenFrame.Controls(screenRenderer);
 
-            //TODO maybe need work when adding equipment 
             if (_selectedPanel == InventoryPanel.Inventory)
             {
                 if (!_isInventoryFocused)
                 {
-                    screenRenderer.WriteAt(7, 41, "[ENTER] Enter Inventory", GameColorPalette.Accent);
+                    screenRenderer.WriteAt(7, ScreenFrame.ControlsTextY, "[ENTER] Enter Inventory", GameColorPalette.Accent);
                 }
                 else if (_inventoryNavigation.SelectedItem != null)
                 {
-                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", GameColorPalette.Accent);
-                    screenRenderer.WriteAt(40, 41, "[I] Inspect Item", GameColorPalette.Accent);
+                    screenRenderer.WriteAt(7, ScreenFrame.ControlsTextY, "[ESC] Exit Inventory", GameColorPalette.Accent);
+                    screenRenderer.WriteAt(40, ScreenFrame.ControlsTextY, "[I] Inspect Item", GameColorPalette.Accent);
                 }
                 else
                 {
-                    screenRenderer.WriteAt(7, 41, "[ESC] Exit Inventory", GameColorPalette.Accent);
+                    screenRenderer.WriteAt(7, ScreenFrame.ControlsTextY, "[ESC] Exit Inventory", GameColorPalette.Accent);
                 }
             }
             else
             {
-                screenRenderer.WriteAt(7, 41, "[UP/DOWN] Navigate Panel Items", GameColorPalette.Accent);
-                screenRenderer.WriteAt(40, 41, "[LEFT/RIGHT] Select Panel", GameColorPalette.Accent);
+                screenRenderer.WriteAt(7, ScreenFrame.ControlsTextY, "[UP/DOWN] Navigate Panel Items", GameColorPalette.Accent);
+                screenRenderer.WriteAt(40, ScreenFrame.ControlsTextY, "[LEFT/RIGHT] Select Panel", GameColorPalette.Accent);
             }
 
-            screenRenderer.WriteAt(73, 41, "[ESC] Return to Main Menu", GameColorPalette.Accent);
+            screenRenderer.WriteAt(73, ScreenFrame.ControlsTextY, "[ESC] Return to Main Menu", GameColorPalette.Accent);
+        }
+        public override void Update()
+        {
+            _modelRenderer.Update();
         }
     }
 }

@@ -15,30 +15,20 @@ public class PixelBuffer
     private ProjectionMode _mode = ProjectionMode.Perspective;
     private double _near = 0.1;
     private double _far = 1000;
+    // Pixel positions inside a cell: TL = bit 1, TR = bit 2, BL = bit 4, BR = bit 8.
+    // The glyph at index n draws exactly the pixels in mask n in the foreground colour.
+    private static readonly char[] QuadrantGlyphs =
+        [' ', '▘', '▝', '▀', '▖', '▌', '▞', '▛', '▗', '▚', '▐', '▜', '▄', '▙', '▟', '█'];
 
-    /// <summary>Call once per frame before rasterizing.</summary>
-    public void Configure(Camera camera)
-    {
-        _mode = camera.Mode;
-        _near = camera.NearPlane;
-        _far = camera.FarPlane;
-    }
+    // A fully covered cell whose colours are this close to uniform is drawn as one solid block.
+    // Raise it for fewer splits (smoother), lower it for more.
+    private const double UniformError = 200;
+    // A pixel is drawn only if at least this fraction of its samples are covered.
+    // Lower it to keep thin details (sword tips, edge lines); raise it for a cleaner silhouette.
+    private const double MinCoverage = 0.5;
 
-    /// <summary>Camera-relative depth (z) to a key that interpolates linearly in screen space.</summary>
-    public double EncodeDepth(double z) =>
-        _mode == ProjectionMode.Orthographic
-            ? 1.0 + (_far - z) / (_far - _near)   // always in [1, 2] inside the clip range
-            : 1.0 / z;
+    private readonly Color[] _cell = new Color[4];
 
-    /// <summary>True when an edge at this depth key is hiding behind what is already stored.</summary>
-    public bool IsEdgeHidden(double edgeKey, double storedKey)
-    {
-        if (storedKey <= 0) return true;   // no opaque face here
-
-        return _mode == ProjectionMode.Orthographic
-            ? edgeKey < storedKey - OrthoEdgeBias / (_far - _near)
-            : edgeKey < storedKey * 0.98;
-    }
     // Sample positions inside a pixel (0..1), standard rotated-grid patterns.
     private static readonly (double X, double Y)[] Pattern4 =
         [(-2 / 16.0, -6 / 16.0), (6 / 16.0, -2 / 16.0), (-6 / 16.0, 2 / 16.0), (2 / 16.0, 6 / 16.0)];
@@ -97,29 +87,91 @@ public class PixelBuffer
         Covered[sampleIndex] = true;
     }
 
-    /// <summary>Averages each pixel's samples, then packs two vertical pixels into each cell.</summary>
+    /// <summary>Averages each pixel's samples, then packs a 2x2 block of pixels into each cell.</summary>
     public void Resolve(SpectreConsoleRenderer renderer, int cellX, int cellY, int cellW, int cellH)
     {
         for (int cy = 0; cy < cellH; cy++)
         {
             for (int cx = 0; cx < cellW; cx++)
             {
-                bool topHas = ResolvePixel(cx, cy * 2, out Color top);
-                bool botHas = ResolvePixel(cx, cy * 2 + 1, out Color bottom);
+                int covered = 0;
 
-                if (!topHas && !botHas)
+                for (int q = 0; q < 4; q++)
+                {
+                    if (ResolvePixel(cx * 2 + (q & 1), cy * 2 + (q >> 1), out Color c))
+                    {
+                        covered |= 1 << q;
+                        _cell[q] = c;
+                    }
+                }
+
+                if (covered == 0)
                     continue;
 
                 int sx = cellX + cx, sy = cellY + cy;
 
-                if (topHas && botHas)
-                    renderer.WriteAt(sx, sy, "▀", top, bottom);
-                else if (topHas)
-                    renderer.WriteAt(sx, sy, "▀", top);
-                else
-                    renderer.WriteAt(sx, sy, "▄", bottom);
+                // Partly covered cell: draw only the covered pixels and let the background show through.
+                if (covered != 15)
+                {
+                    Measure(covered, out Color average);
+                    renderer.WriteAt(sx, sy, QuadrantGlyphs[covered].ToString(), average);
+                    continue;
+                }
+
+                // Fully covered, nearly one colour: a solid block.
+                if (Measure(15, out Color solid) < UniformError)
+                {
+                    renderer.WriteAt(sx, sy, "█", solid);
+                    continue;
+                }
+
+                // Fully covered: try every way of splitting the four pixels into two groups
+                // and keep the one where each group is closest to a single colour.
+                int bestMask = 1;
+                double bestError = double.MaxValue;
+                Color bestFg = default, bestBg = default;
+
+                for (int mask = 1; mask <= 7; mask++)
+                {
+                    double error = Measure(mask, out Color fg) + Measure(15 ^ mask, out Color bg);
+
+                    if (error < bestError)
+                    {
+                        bestError = error;
+                        bestMask = mask;
+                        bestFg = fg;
+                        bestBg = bg;
+                    }
+                }
+
+                renderer.WriteAt(sx, sy, QuadrantGlyphs[bestMask].ToString(), bestFg, bestBg);
             }
         }
+    }
+
+    /// <summary>Average colour of the pixels in a group, and how far they are from it (squared).</summary>
+    private double Measure(int group, out Color average)
+    {
+        int n = 0, r = 0, g = 0, b = 0;
+
+        for (int q = 0; q < 4; q++)
+        {
+            if ((group & (1 << q)) == 0) continue;
+            r += _cell[q].R; g += _cell[q].G; b += _cell[q].B;
+            n++;
+        }
+
+        average = new Color((byte)(r / n), (byte)(g / n), (byte)(b / n));
+
+        double error = 0;
+        for (int q = 0; q < 4; q++)
+        {
+            if ((group & (1 << q)) == 0) continue;
+            double dr = _cell[q].R - average.R, dg = _cell[q].G - average.G, db = _cell[q].B - average.B;
+            error += dr * dr + dg * dg + db * db;
+        }
+
+        return error;
     }
 
     private bool ResolvePixel(int px, int py, out Color result)
@@ -136,19 +188,40 @@ public class PixelBuffer
             n++;
         }
 
-        if (n == 0)
+        // Slivers of coverage are what blink on and off at the silhouette, so drop them.
+        if (n == 0 || n < SampleCount * MinCoverage)
         {
             result = default;
             return false;
         }
 
-        Color average = new((byte)(r / n), (byte)(g / n), (byte)(b / n));
-
-        // Partly covered pixels fade toward the background, which smooths edges.
-        result = n == SampleCount
-            ? average
-            : GameColorPalette.Blend(GameColorPalette.Background, average, n / (double)SampleCount);
-
+        // Drawn at full colour: the glyph shape already carries the soft edge, and fading
+        // toward the background only made the outline dim and unstable.
+        result = new Color((byte)(r / n), (byte)(g / n), (byte)(b / n));
         return true;
+    }
+
+    /// <summary>Call once per frame before rasterizing.</summary>
+    public void Configure(Camera camera)
+    {
+        _mode = camera.Mode;
+        _near = camera.NearPlane;
+        _far = camera.FarPlane;
+    }
+
+    /// <summary>Camera-relative depth (z) to a key that interpolates linearly in screen space.</summary>
+    public double EncodeDepth(double z) =>
+        _mode == ProjectionMode.Orthographic
+            ? 1.0 + (_far - z) / (_far - _near)   // always in [1, 2] inside the clip range
+            : 1.0 / z;
+
+    /// <summary>True when an edge at this depth key is hiding behind what is already stored.</summary>
+    public bool IsEdgeHidden(double edgeKey, double storedKey)
+    {
+        if (storedKey <= 0) return true;   // no opaque face here
+
+        return _mode == ProjectionMode.Orthographic
+            ? edgeKey < storedKey - OrthoEdgeBias / (_far - _near)
+            : edgeKey < storedKey * 0.98;
     }
 }

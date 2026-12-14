@@ -3,7 +3,7 @@ using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Geometry;
 using DevelopersQuest.Rendering.Terminal;
 
-namespace DevelopersQuest.Rendering;
+namespace DevelopersQuest.Rendering.Renderers;
 
 public readonly record struct PreviewSettings(
     double Scale = 1.6,
@@ -16,14 +16,15 @@ public class ItemPreviewRenderer
     private sealed record Entry(Mesh Mesh, PreviewSettings Settings);
 
     // Built once for the whole app. Adding an item means adding one line here.
-    private static readonly Dictionary<ItemType, Entry> Entries = new()
+    private static readonly Dictionary<ItemType, Entry> ItemEntries = new()
     {
         // Swords: long and thin, so less tilt and a slight lean to use the height
-        [ItemType.IronSword] = new(MeshFactory.CreateIronSword(), new(Scale: 1.7, TiltX: -0.15, TiltZ: -0.25)),
-        [ItemType.SteelSword] = new(MeshFactory.CreateSteelSword(), new(Scale: 1.7, TiltX: -0.15, TiltZ: -0.25)),
+        [ItemType.IronSword] = new(MeshFactory.CreateIronSword(), new(Scale: 1.8, TiltX: -0.15, TiltZ: -0.25)),
+        [ItemType.SteelSword] = new(MeshFactory.CreateSteelSword(), new(Scale: 1.8, TiltX: -0.15, TiltZ: -0.25)),
 
         // Armour
         [ItemType.IronHelmet] = new(MeshFactory.CreateIronHelmet(), new(Scale: 1.8, TiltX: -0.3)),
+        [ItemType.SteelHelmet] = new(MeshFactory.CreateSteelHelmet(), new(Scale: 1.8, TiltX: -0.3)),
 
         // Potions: the large bottle stays as it is, the small vials are scaled up and leaned
         [ItemType.LargeHealthPotion] = new(MeshFactory.CreateHealthPotion(), new(Scale: 1.6, TiltX: -0.5)),
@@ -36,7 +37,6 @@ public class ItemPreviewRenderer
     private static readonly Entry Fallback = new(MeshFactory.CreateCube(), new(Scale: 1.6, TiltX: -0.5));
 
     private Item _item;
-    private Mesh _selectedMesh;
     private readonly WireframeRenderer _wireframeRenderer = new();
     private readonly Transform3D _transform = new();
     private readonly Camera _camera = new();
@@ -46,7 +46,7 @@ public class ItemPreviewRenderer
     public ItemPreviewRenderer(Item item)
     {
         _item = item;
-        _entry = Entries.TryGetValue(item.ItemType, out var found) ? found : Fallback;
+        _entry = ItemEntries.TryGetValue(item.ItemType, out var found) ? found : Fallback;
         Apply(); ;
     }
 

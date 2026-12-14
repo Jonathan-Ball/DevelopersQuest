@@ -17,16 +17,20 @@ namespace DevelopersQuest.Rendering.Geometry
         WoodDark,
         Cork,
         Foliage,
-        Iron, 
+        Iron,
         IronDark,
+        IronScraped,
+        RustIron,
         Steel,
         SteelDark,
+        RustSteel,
         Brass,
         Leather,
         LeatherDark,
         RedGem,
         GreenGem,
         BlueGem,
-        AmberGem
+        AmberGem,
+        Skin
     }
 }
