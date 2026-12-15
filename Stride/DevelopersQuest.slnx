@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="../DevelopersQuest.Core/DevelopersQuest.Core.csproj" />
+  <Project Path="../DevelopersQuest.Infrastructure/DevelopersQuest.Infrastructure.csproj" />
   <Project Path="DevelopersQuest.Game/DevelopersQuest.Game.csproj" />
   <Project Path="DevelopersQuest.Windows/DevelopersQuest.Windows.csproj" DefaultStartup="true" />
 </Solution>

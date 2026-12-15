@@ -1,15 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace DevelopersQuest.Core.Characters
 {
-    public class Player : Character
+    public class Player : Humanoid
     {
-        
-        public Player() : base()
-        {
-
-        }
+        [JsonInclude]
+        public int Experience { get; private set; }
     }
 }

@@ -2,7 +2,7 @@
 using Stride.Engine;
 using Stride.Rendering;
 
-namespace DevelopersQuest.Client;
+namespace DevelopersQuest.Examples;
 
 public class SpawnScript : SyncScript
 {
@@ -12,10 +12,10 @@ public class SpawnScript : SyncScript
         var box = new Entity("CodeBox");
 
         // 2. Set its position (the Transform every entity has)
-        box.Transform.Position = new Vector3(0, 1, 0);
+        box.Transform.Position = new Vector3(0, 5, 0);
 
         // 3. Give it a model loaded from your project's assets
-        var model = Content.Load<Model>("Cube");
+        var model = Content.Load<Model>("Sphere");
         box.Add(new ModelComponent(model));
 
         // 4. Add it to the scene this script is in

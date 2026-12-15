@@ -15,11 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DevelopersQuest.Core\DevelopersQuest.Core.csproj" />
-    <ProjectReference Include="..\DevelopersQuest.Infrastructure\DevelopersQuest.Infrastructure.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="Assets\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

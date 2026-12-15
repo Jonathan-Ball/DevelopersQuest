@@ -13,7 +13,8 @@ namespace DevelopersQuest.Core.Engines
             var characterStatCalculation = new CalculatedCharacterStats();
             if (character is null) return characterStatCalculation;
 
-            var items = character.Equipment.EquippedItems.ToList();
+            var items = new List<EquipmentItem>();
+            if (character is Humanoid humanoid) items = humanoid.Equipment.EquippedItems.ToList();
 
             var calculatedAttributes = CalculateAttributeStatModifiers(character, items);
             var calculatedCombatStats = CalculateCombatStatModifiers(character, items);

@@ -7,10 +7,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\DevelopersQuest.Core\DevelopersQuest.Core.csproj" />
-    <ProjectReference Include="..\DevelopersQuest.Infrastructure\DevelopersQuest.Infrastructure.csproj" />
-    <ProjectReference Include="..\DevelopersQuest.Rendering\DevelopersQuest.Rendering.csproj" />
-  </ItemGroup>
-
 </Project>

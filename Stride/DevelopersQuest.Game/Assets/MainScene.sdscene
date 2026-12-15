@@ -1,63 +1,63 @@
 !SceneAsset
-Id: D007BC1A-FED2-4E3F-A9D4-CDE057C911CD
+Id: d007bc1a-fed2-4e3f-a9d4-cde057c911cd
 SerializedVersion: {Stride: 3.1.0.1}
 Tags: []
 ChildrenIds: []
 Offset: {X: 0.0, Y: 0.0, Z: 0.0}
 Hierarchy:
     RootParts:
-        - ref!! C9DB94A5-F792-451D-B05C-630689197CC4
-        - ref!! AA343696-ABF9-42FD-9991-8E73BB0144F7
-        - ref!! EC11EA59-ED7C-4CC3-BCEE-1AD78358F3DD
-        - ref!! B35DED93-182C-4D81-967B-1C81B7792691
-        - ref!! CF80D2B2-A874-4612-B374-9711894D5CAE
+        - ref!! c9db94a5-f792-451d-b05c-630689197cc4
+        - ref!! aa343696-abf9-42fd-9991-8e73bb0144f7
+        - ref!! ec11ea59-ed7c-4cc3-bcee-1ad78358f3dd
+        - ref!! b35ded93-182c-4d81-967b-1c81b7792691
+        - ref!! 952c8ced-08b5-479f-b41c-117f40e6868e
+        - ref!! 09916aac-eb69-4715-ace7-0eb98cef4171
     Parts:
         -   Entity:
-                Id: C9DB94A5-F792-451D-B05C-630689197CC4
-                Name: Camera
+                Id: 09916aac-eb69-4715-ace7-0eb98cef4171
+                Name: PlayerStart
                 Components:
-                    36b359e68b0290ee214d73ef7f738119: !TransformComponent
-                        Id: 9A923C21-7BDB-4F20-B45F-921928B37C8B
-                        Position: {X: 2.6, Y: 0.6, Z: -1.0}
-                        Rotation: {X: 0.0, Y: 0.82903755, Z: 0.0, W: 0.5591929}
-                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
-                        Children: {}
-                    b726fc1f69cda6d15dd325f4bcba02c6: !CameraComponent
-                        Id: 3D162337-5785-4B0F-9AB3-71984E87BFA7
-                        Name: null
-                        Projection: Perspective
-                        Slot: DA4F944A-5FE6-4A30-919E-347E1DA78781
-                    ca3e7a5c012aff45b1d7e89014bd58cf: !DevelopersQuest.BasicCameraController,DevelopersQuest.Game
-                        Id: 9B8B88F0-0520-4E6D-8393-DBA5FC2CED1D
-        -   Entity:
-                Id: EC11EA59-ED7C-4CC3-BCEE-1AD78358F3DD
-                Name: Skybox
-                Components:
-                    206c788bf63948dea65f1aa997f4c95f: !TransformComponent
-                        Id: 0D26AC97-9C61-4426-9B2B-59CB03DD9CFF
-                        Position: {X: 0.0, Y: 2.0, Z: -2.0}
+                    52c68ec17f32a6c503c5a0d7ad045977: !TransformComponent
+                        Id: 0f914bc8-af4c-4388-a9a3-86cb8162d2bb
+                        Position: {X: 0.0, Y: 0.0, Z: -3.0148525}
                         Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
                         Scale: {X: 1.0, Y: 1.0, Z: 1.0}
                         Children: {}
-                    50ab9d07393b0d80a6cff9ffb3104e4a: !BackgroundComponent
-                        Id: 55432CCC-CB09-42C7-81AE-09694C6DC650
-                        Texture: D3C7A1A7-9477-4AB2-81BB-255D4A8A61B6:Skybox texture
-                    5733ca1e623fcf399f389e2b0e7c54ec: !LightComponent
-                        Id: 8C9561FB-2BE6-452C-B4DF-7C8CD28DA63F
-                        Type: !LightSkybox
-                            Skybox: FDD08CA3-7FFD-4522-B7E5-0EB30CFF83F5:Skybox
         -   Entity:
-                Id: AA343696-ABF9-42FD-9991-8E73BB0144F7
+                Id: 952c8ced-08b5-479f-b41c-117f40e6868e
+                Name: GameManager
+                Components:
+                    7bc49ade798641aaac3a693a0f79efae: !TransformComponent
+                        Id: 7bd559b9-1251-4b92-aaac-93abd6a0b0c4
+                        Position: {X: 0.0, Y: 0.0, Z: 0.0}
+                        Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}
+                    ae9d5b9355f0787dcbdd6d1eea359c51: !DevelopersQuest.Characters.CharacterSpawner,DevelopersQuest.Game
+                        Id: 33965993-ce48-40e9-9648-8e6abc722ec9
+                        CharacterModel: f68ea240-695a-4de5-9884-60d77544fcd6:Models/mannequinModel
+                    fd08af861ce5aec6acde9a9e4dc63758: !DevelopersQuest.Characters.PlayerSpawner,DevelopersQuest.Game
+                        Id: 247b28de-d506-478d-bdec-602ec8136a42
+                        Spawner: ref!! 33965993-ce48-40e9-9648-8e6abc722ec9
+                        PlayerCamera: ref!! 0956f97a-5e16-45dc-9e53-332ea4f91139
+                        PlayerSpawn: ref!! 09916aac-eb69-4715-ace7-0eb98cef4171
+                    84a7590c80c63c2d0e1151aa6a2e7f6e: !DevelopersQuest.DisplaySettings,DevelopersQuest.Game
+                        Id: e9f08cf9-481f-4fb7-886b-12d8c69876bf
+                        IsFullscreen: false
+                        PreferredBackBufferWidth: 1920
+                        PreferredBackBufferHeight: 1080
+        -   Entity:
+                Id: aa343696-abf9-42fd-9991-8e73bb0144f7
                 Name: Directional light
                 Components:
                     a3294146fd186c7e2c4ba3f89c23bda9: !TransformComponent
-                        Id: 96E5481B-D687-4464-9837-DFB596DB8CBD
+                        Id: 96e5481b-d687-4464-9837-dfb596db8cbd
                         Position: {X: 0.0, Y: 2.0, Z: 0.0}
                         Rotation: {X: 1.131334E-08, Y: -0.9659258, Z: -0.25881904, W: -4.222196E-08}
                         Scale: {X: 1.0, Y: 1.0, Z: 1.0}
                         Children: {}
                     1392ba253a6ff62041052ab2bd43f031: !LightComponent
-                        Id: 850A69D8-59ED-4CC9-8634-A976C21D1407
+                        Id: 850a69d8-59ed-4cc9-8634-a976c21d1407
                         Type: !LightDirectional
                             Color: !ColorRgbProvider
                                 Value: {R: 1.0, G: 1.0, B: 1.0}
@@ -72,30 +72,60 @@ Hierarchy:
                                 BiasParameters: {}
                         Intensity: 20.0
         -   Entity:
-                Id: B35DED93-182C-4D81-967B-1C81B7792691
+                Id: b35ded93-182c-4d81-967b-1c81b7792691
                 Name: Ground
                 Components:
                     d5c7ca36f804083db3f15ac9ab641c02: !TransformComponent
-                        Id: E3F01C4C-C9E5-40E2-BEBD-85C84394D382
+                        Id: e3f01c4c-c9e5-40e2-bebd-85c84394d382
                         Position: {X: 0.0, Y: 0.0, Z: 0.0}
                         Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
                         Scale: {X: 1.0, Y: 1.0, Z: 1.0}
                         Children: {}
                     deb336a23085d13904bc8d091ff606d6: !ModelComponent
-                        Id: 22E20BCB-EF47-4D37-9769-4F21B5680B9A
-                        Model: 08F04FB6-9B47-4098-B6AB-3C37271DD25C:Ground
+                        Id: 22e20bcb-ef47-4d37-9769-4f21b5680b9a
+                        Model: 08f04fb6-9b47-4098-b6ab-3c37271dd25c:Ground
                         Materials: {}
         -   Entity:
-                Id: CF80D2B2-A874-4612-B374-9711894D5CAE
-                Name: Sphere
+                Id: c9db94a5-f792-451d-b05c-630689197cc4
+                Name: Camera
                 Components:
-                    2d1d22ce4d18e913447be67497aeb7e7: !TransformComponent
-                        Id: 2E67BCE3-A6C8-4E1E-BAA4-BAEFA9C613B1
-                        Position: {X: 0.0, Y: 0.5, Z: 0.0}
+                    36b359e68b0290ee214d73ef7f738119: !TransformComponent
+                        Id: 9a923c21-7bdb-4f20-b45f-921928b37c8b
+                        Position: {X: 2.6, Y: 0.6, Z: -1.0}
+                        Rotation: {X: 0.0, Y: 0.82903755, Z: 0.0, W: 0.5591929}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}
+                    b726fc1f69cda6d15dd325f4bcba02c6: !CameraComponent
+                        Id: 3d162337-5785-4b0f-9ab3-71984e87bfa7
+                        Name: null
+                        Projection: Perspective
+                        Slot: da4f944a-5fe6-4a30-919e-347e1da78781
+                    3692e7f21894ee6f66bd94c7a961e08d: !DevelopersQuest.Cameras.PlayerCamera,DevelopersQuest.Game
+                        Id: 0956f97a-5e16-45dc-9e53-332ea4f91139
+                        Yaw: 180.0
+                        Pitch: -20.0
+                        Distance: 4.0
+                        HeightOffset: 1.6
+                        Sensitivity: 180.0
+                        MinPitch: -60.0
+                        MaxPitch: 10.0
+                        MinDistance: 2.0
+                        MaxDistance: 10.0
+                        ZoomSpeed: 1.0
+        -   Entity:
+                Id: ec11ea59-ed7c-4cc3-bcee-1ad78358f3dd
+                Name: Skybox
+                Components:
+                    206c788bf63948dea65f1aa997f4c95f: !TransformComponent
+                        Id: 0d26ac97-9c61-4426-9b2b-59cb03dd9cff
+                        Position: {X: 0.0, Y: 2.0, Z: -2.0}
                         Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
                         Scale: {X: 1.0, Y: 1.0, Z: 1.0}
                         Children: {}
-                    2bc6cbcb769b386cc620e7fd8d6de816: !ModelComponent
-                        Id: 414DE087-582D-4420-8A25-22695E372959
-                        Model: CC62E882-4DC6-4955-95D8-E080A115549B:Sphere
-                        Materials: {}
+                    50ab9d07393b0d80a6cff9ffb3104e4a: !BackgroundComponent
+                        Id: 55432ccc-cb09-42c7-81ae-09694c6dc650
+                        Texture: d3c7a1a7-9477-4ab2-81bb-255d4a8a61b6:Skybox texture
+                    5733ca1e623fcf399f389e2b0e7c54ec: !LightComponent
+                        Id: 8c9561fb-2be6-452c-b4df-7c8cd28da63f
+                        Type: !LightSkybox
+                            Skybox: fdd08ca3-7ffd-4522-b7e5-0eb30cff83f5:Skybox
