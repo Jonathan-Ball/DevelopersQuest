@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel;
 
-namespace DevelopersQuest.Core.Character
+namespace DevelopersQuest.Core.Characters
 {
-    public enum Attribute
+    public enum AttributeType
     {
         [Description("Strength")]
         Strength,

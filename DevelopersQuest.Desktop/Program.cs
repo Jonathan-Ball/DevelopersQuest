@@ -7,7 +7,7 @@ var settings = new GameLoopSettings(
     WindowTitle: "DevelopersQuest",
     WindowSize: new WindowSize(1280, 720),
     TargetFps: 60,
-    IsBorderless: true,
+    IsBorderless: false,
     AntiAliasingMode: AntiAliasingMode.Fxaa);
 
 var game = new GameLoop(settings);

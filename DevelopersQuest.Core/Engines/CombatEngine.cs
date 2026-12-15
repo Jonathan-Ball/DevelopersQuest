@@ -1,5 +1,5 @@
 ﻿
-using DevelopersQuest.Core.Character;
+using DevelopersQuest.Core.Characters;
 using DevelopersQuest.Core.Items;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
@@ -8,49 +8,22 @@ namespace DevelopersQuest.Core.Engines
 {
     public class CombatEngine
     {
-
-        // Swap for character.Equipment once equipping is wired up.
-        public IReadOnlyList<EquipmentItem> TestItems { get; } = CreateTestItems();
-
-        private static List<EquipmentItem> CreateTestItems()
-        {
-            // Start from the catalog template, then customise it like a rolled/enchanted item.
-            var warding = (EquipmentItem)ItemCatalog.Create(ItemType.IronHelmet);
-
-            warding.Name = "Helmet of Magic Warding";
-            warding.Description = "A basic magic resistance helmet.";
-            warding.Rarity = Rarity.Rare;
-            warding.Value = 1000;
-
-            // The Iron Helmet template already gives +8 armor, so +10 here makes 18 total.
-            warding.CombatStatModifiers.Add(new(CombatStatTargetType.Armor, 10, ModifierType.Flat));
-            warding.CombatStatModifiers.Add(new(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage));
-
-            warding.AttributeModifiers.Add(new(Character.Attribute.Intelligence, 10, ModifierType.Flat));
-            warding.AttributeModifiers.Add(new(Character.Attribute.Constitution, 10, ModifierType.Percentage));
-            warding.AttributeModifiers.Add(new(Character.Attribute.Intelligence, 10, ModifierType.Percentage));
-
-            return [warding];
-        }
-
-        public CalculatedCharacterStats CalculateStats(Character.Character character)
+        public CalculatedCharacterStats CalculateStats(Character character)
         {
             var characterStatCalculation = new CalculatedCharacterStats();
             if (character is null) return characterStatCalculation;
 
-            // Apply equipment modifiers. should be getting this from equiped items in the invesntory but we test for now
-            // TODO: character.Equipment once equipping works
-            var items = TestItems.ToList();
+            var items = character.Equipment.EquippedItems.ToList();
 
             var calculatedAttributes = CalculateAttributeStatModifiers(character, items);
             var calculatedCombatStats = CalculateCombatStatModifiers(character, items);
 
-            var wisdom = calculatedAttributes[Character.Attribute.Wisdom];
-            var charisma = calculatedAttributes[Character.Attribute.Charisma];
-            var strength = calculatedAttributes[Character.Attribute.Strength];
-            var dexterity = calculatedAttributes[Character.Attribute.Dexterity];
-            var constitution = calculatedAttributes[Character.Attribute.Constitution];
-            var intelligence = calculatedAttributes[Character.Attribute.Intelligence];
+            var wisdom = calculatedAttributes[AttributeType.Wisdom];
+            var charisma = calculatedAttributes[AttributeType.Charisma];
+            var strength = calculatedAttributes[AttributeType.Strength];
+            var dexterity = calculatedAttributes[AttributeType.Dexterity];
+            var constitution = calculatedAttributes[AttributeType.Constitution];
+            var intelligence = calculatedAttributes[AttributeType.Intelligence];
 
             // TODO: better  calculationfull stop - better but review
             var health = CalculateHealth(constitution, calculatedCombatStats);
@@ -109,12 +82,12 @@ namespace DevelopersQuest.Core.Engines
             return Math.Round(healthPerConstitution + calculatedCombatStats[CombatStatTargetType.MaxHealth]);
         }
 
-        private static Dictionary<Character.Attribute, double> CalculateAttributeStatModifiers(Character.Character character, IReadOnlyList<EquipmentItem> equipment)
+        private static Dictionary<AttributeType, double> CalculateAttributeStatModifiers(Character character, IReadOnlyList<EquipmentItem> equipment)
         {
             var attributes = character.BaseAttributes.Attributes.ToDictionary(x => x.Key, x => x.Value);
 
-            var flatModifiers = equipment.SelectMany(item => item.AttributeModifiers.Where(y => y.ModifierType == ModifierType.Flat));
-            var percentageModifiers = equipment.SelectMany(item => item.AttributeModifiers.Where(y => y.ModifierType == ModifierType.Percentage));
+            var flatModifiers = equipment.SelectMany(item => item.BonusAttributeModifiers.Where(y => y.ModifierType == ModifierType.Flat));
+            var percentageModifiers = equipment.SelectMany(item => item.BonusAttributeModifiers.Where(y => y.ModifierType == ModifierType.Percentage));
             var aggregatedModifiers = percentageModifiers.GroupBy(x => x.Target).ToDictionary(group => group.Key, group => group.Sum(x => x.ModifierValue));
 
             foreach (var modifier in flatModifiers)
@@ -130,14 +103,14 @@ namespace DevelopersQuest.Core.Engines
 
             return attributes;
         }
-        private static Dictionary<CombatStatTargetType, double> CalculateCombatStatModifiers(Character.Character character, IReadOnlyList<EquipmentItem> equipment)
+        private static Dictionary<CombatStatTargetType, double> CalculateCombatStatModifiers(Character character, IReadOnlyList<EquipmentItem> equipment)
         {
             var combatStatTarget = Enum.GetValues<CombatStatTargetType>().ToDictionary(x => x, x => 0.0d);
 
             combatStatTarget[CombatStatTargetType.MaxHealth] = character.MaxHealth;
 
-            var flatModifiers = equipment.SelectMany(item => item.CombatStatModifiers.Where(y => y.ModifierType == ModifierType.Flat));
-            var percentageModifiers = equipment.SelectMany(item => item.CombatStatModifiers.Where(y => y.ModifierType == ModifierType.Percentage));
+            var flatModifiers = equipment.SelectMany(item => item.BonusCombatStatModifiers.Where(y => y.ModifierType == ModifierType.Flat));
+            var percentageModifiers = equipment.SelectMany(item => item.BonusCombatStatModifiers.Where(y => y.ModifierType == ModifierType.Percentage));
             var aggregatedModifiers = percentageModifiers.GroupBy(x => x.Target).ToDictionary(group => group.Key, group => group.Sum(x => x.ModifierValue));
 
             foreach (var modifier in flatModifiers)

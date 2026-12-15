@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+﻿using DevelopersQuest.Core.Items.Uniques;
 
 namespace DevelopersQuest.Core.Items
 {
@@ -13,6 +13,7 @@ namespace DevelopersQuest.Core.Items
         public Rarity Rarity { get; set; }
         public bool IsStackable => MaxStackSize > 1;
         public int MaxStackSize { get; set; } = 1;
+        public UniqueItemType? UniqueType { get; set; }
 
         internal void Apply(ItemDefinition d)
         {

@@ -1,4 +1,6 @@
-﻿namespace DevelopersQuest.Core.Stats
+﻿using DevelopersQuest.Core.Characters;
+
+namespace DevelopersQuest.Core.Stats
 {
-    public record AttributeModifier(Character.Attribute Target, double ModifierValue, ModifierType ModifierType);
+    public record AttributeModifier(AttributeType Target, double ModifierValue, ModifierType ModifierType);
 }

@@ -31,7 +31,7 @@ namespace DevelopersQuest.Desktop.UI
 
         // --- Ink colours ---------------------------------------------------------
         public Color Ink { get; } = new(45, 32, 22, 255);           // iron-gall brown: normal text
-        public Color InkFaded { get; } = new(95, 78, 60, 255);      // secondary text
+        public Color InkFaded { get; } = new(72, 56, 40, 255);
         public Color Rubric { get; } = new(150, 30, 25, 255);       // scribe's red: titles, hover
         public Color GoldLeaf { get; } = new(190, 150, 60, 255);    // ornaments, legendary later
         public Color HoverBand { get; } = new(45, 32, 22, 28);      // faint ink wash under a hovered row
@@ -40,8 +40,8 @@ namespace DevelopersQuest.Desktop.UI
         // Rarity inks - colour is reserved for rarity, so every screen uses these via ForRarity().
         private readonly Color _uncommonInk = new(40, 110, 70, 255);    // verdigris green
         private readonly Color _rareInk = new(35, 70, 150, 255);        // lapis blue
-        private readonly Color _epicInk = new(110, 35, 95, 255);        // Tyrian purple
-        private readonly Color _legendaryInk = new(170, 125, 30, 255);  // gold leaf (darker, to read on parchment)
+        private readonly Color _epicInk = new(170, 125, 30, 255);       // gold leaf (darker, to read on parchment)
+        private readonly Color _legendaryInk = new(110, 35, 95, 255);   // Tyrian purple 
 
         private readonly Color _parchmentFallback = new(226, 208, 170, 255);
         private readonly Color _parchmentEdgeFallback = new(120, 90, 55, 255);
@@ -206,7 +206,8 @@ namespace DevelopersQuest.Desktop.UI
             int[] codepoints = Enumerable.Range(32, 224).ToArray();
 
             Font font = Raylib.LoadFontEx(path, FontLoadSize, codepoints, codepoints.Length);
-            Raylib.SetTextureFilter(font.Texture, TextureFilter.Bilinear);
+            Raylib.GenTextureMipmaps(ref font.Texture);                          // smaller copies for small text
+            Raylib.SetTextureFilter(font.Texture, TextureFilter.Trilinear);      // blends between them = crisp at any scale
             return (font, true);
         }
     }

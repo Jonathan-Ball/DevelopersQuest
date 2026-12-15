@@ -1,4 +1,4 @@
-﻿using DevelopersQuest.Core.Character;
+﻿using DevelopersQuest.Core.Characters;
 
 namespace DevelopersQuest.Core.Engines
 {

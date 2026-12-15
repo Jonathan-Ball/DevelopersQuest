@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using DevelopersQuest.Core.Characters;
+using System.Text.Json.Serialization;
 
 namespace DevelopersQuest.Core.Stats
 {
@@ -8,7 +9,7 @@ namespace DevelopersQuest.Core.Stats
         public const double BaseValue = 1;
         public const double MaxValue = 100;
         [JsonInclude]
-        public Dictionary<Character.Attribute, double> Attributes 
+        public Dictionary<AttributeType, double> Attributes 
         {
             get; 
             private set;
@@ -16,15 +17,15 @@ namespace DevelopersQuest.Core.Stats
 
         public CharacterAttributes()
         {
-            Attributes = Enum.GetValues<Character.Attribute>().ToDictionary(attribute => attribute, attribute => BaseValue);
+            Attributes = Enum.GetValues<AttributeType>().ToDictionary(attribute => attribute, attribute => BaseValue);
         }
 
-        public double GetValue(Character.Attribute attribute)
+        public double GetValue(AttributeType attribute)
         {
             return Attributes[attribute];
         }
 
-        public bool TryIncrease(Character.Attribute attribute)
+        public bool TryIncrease(AttributeType attribute)
         {
             if (!Attributes.TryGetValue(attribute, out double value))
                 return false;
@@ -36,7 +37,7 @@ namespace DevelopersQuest.Core.Stats
             return true;
         }
 
-        public bool TryDecrease(Character.Attribute attribute)
+        public bool TryDecrease(AttributeType attribute)
         {
             if (!Attributes.TryGetValue(attribute, out double value))
                 return false;

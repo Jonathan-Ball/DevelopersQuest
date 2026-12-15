@@ -4,22 +4,26 @@ namespace DevelopersQuest.Core.Items
 {
     public enum ItemType
     {
-        // TODO design meshes for all
-
         [Description("Unknown")]
         Unknown,
 
         // iron weapons
         [Description("Iron Sword")]
-        IronSword, // done?
+        IronSword,
+
+        [Description("Iron Gauntlets")]
+        IronGauntlets,
 
         // steel weapons
         [Description("Steel Sword")]
         SteelSword,
 
+        [Description("Steel Gauntlets")]
+        SteelGauntlets,
+
         // iron armor
         [Description("Iron Helmet")]
-        IronHelmet, // done
+        IronHelmet,
 
         [Description("Iron Cuirass")]
         IronCuirass,
@@ -51,21 +55,21 @@ namespace DevelopersQuest.Core.Items
 
         // consumables
         [Description("Large Health Potion")]
-        LargeHealthPotion, // done
+        LargeHealthPotion,
 
         [Description("Small Health Potion")]
-        SmallHealthPotion, // done
+        SmallHealthPotion,
 
         [Description("Large Mana Potion")]
         LargeManaPotion,
 
         [Description("Small Mana Potion")]
-        SmallManaPotion, // done
+        SmallManaPotion,
 
         [Description("Large Poison Vial")]
         LargePoisonVial,
 
         [Description("Small Poison Vial")]
-        SmallPoisonVial, // done
+        SmallPoisonVial,
     }
 }

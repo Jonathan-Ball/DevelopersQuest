@@ -12,25 +12,25 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
 {
     public class CreateCharacterScreen : Screen
     {
-        private readonly NavigationController<DevelopersQuest.Core.Character.Attribute> _navigation;
+        private readonly NavigationController<DevelopersQuest.Core.Character.AttributeType> _navigation;
         private readonly CharacterCreator _creator = new();
         private string _characterName = string.Empty;
         private bool _isEditingName;
         private CharacterCreationFocus _focus = CharacterCreationFocus.Name;
-        private readonly DevelopersQuest.Core.Character.Attribute[] _attributes = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>();
+        private readonly DevelopersQuest.Core.Character.AttributeType[] _attributes = Enum.GetValues<DevelopersQuest.Core.Character.AttributeType>();
         private readonly PlayerModelRenderer _modelRenderer = new();
 
         public event Action<Player>? OnCharacterCreated;
 
         public CreateCharacterScreen()
         {
-            var items = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>()
-                .Select(item => new NavigationItem<DevelopersQuest.Core.Character.Attribute>(
+            var items = Enum.GetValues<DevelopersQuest.Core.Character.AttributeType>()
+                .Select(item => new NavigationItem<DevelopersQuest.Core.Character.AttributeType>(
                     item,
                     item.GetDescription()))
                 .ToList();
 
-            _navigation = new NavigationController<DevelopersQuest.Core.Character.Attribute>(items);
+            _navigation = new NavigationController<DevelopersQuest.Core.Character.AttributeType>(items);
         }
 
         public override void HandleInput(ConsoleKeyInfo key)

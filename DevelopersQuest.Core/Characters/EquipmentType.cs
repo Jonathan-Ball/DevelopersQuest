@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Core.Character
+﻿namespace DevelopersQuest.Core.Characters
 {
     public enum EquipmentType
     {

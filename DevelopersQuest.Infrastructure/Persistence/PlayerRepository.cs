@@ -1,4 +1,4 @@
-﻿using DevelopersQuest.Core.Character;
+﻿using DevelopersQuest.Core.Characters;
 using DevelopersQuest.Core.Interfaces;
 using System;
 using System.Collections.Generic;

@@ -104,8 +104,8 @@ namespace DevelopersQuest.Desktop.UI.Screens.Overlays
         {
             EquipmentItem equipment =>
             [
-                .. equipment.CombatStatModifiers.Select(m => FormatBonus(m.ModifierValue, m.ModifierType, m.Target.GetDescription())),
-                .. equipment.AttributeModifiers.Select(m => FormatBonus(m.ModifierValue, m.ModifierType, m.Target.GetDescription()))
+                .. equipment.BonusCombatStatModifiers.Select(m => FormatBonus(m.ModifierValue, m.ModifierType, m.Target.GetDescription())),
+                .. equipment.BonusAttributeModifiers.Select(m => FormatBonus(m.ModifierValue, m.ModifierType, m.Target.GetDescription()))
             ],
             Consumable consumable => consumable.Effects.Select(FormatEffect).ToList(),
             _ => []

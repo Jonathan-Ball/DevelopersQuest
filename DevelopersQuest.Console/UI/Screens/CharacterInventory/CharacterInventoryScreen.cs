@@ -34,7 +34,7 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
         private readonly CombatEngine _combatEngine;
         private CalculatedCharacterStats _calculatedStats;
         private bool _isInventoryFocused;
-        private readonly NavigationController<DevelopersQuest.Core.Character.Attribute> _attributeNavigation;
+        private readonly NavigationController<DevelopersQuest.Core.Character.AttributeType> _attributeNavigation;
         private readonly NavigationController<CombatStatType> _combatStatNavigation;
         private readonly NavigationController<InventoryItem> _inventoryNavigation;
         private InventoryFocus _selectedInventoryFocus = InventoryFocus.Inventory;
@@ -45,14 +45,14 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterInventory
             _character = character;
             _combatEngine = combatEngine;
             _calculatedStats = _combatEngine.CalculateStats(_character);
-            var attributeItems = Enum.GetValues<DevelopersQuest.Core.Character.Attribute>().Select(item => new NavigationItem<DevelopersQuest.Core.Character.Attribute>(item, item.GetDescription())).ToList();
+            var attributeItems = Enum.GetValues<DevelopersQuest.Core.Character.AttributeType>().Select(item => new NavigationItem<DevelopersQuest.Core.Character.AttributeType>(item, item.GetDescription())).ToList();
             var combatStatItems = Enum.GetValues<CombatStatType>().Select(item => new NavigationItem<CombatStatType>(item, item.GetDescription())).ToList();
 
             TESTInventory();
 
             //var equipmentItems = Enum.GetValues<EquipmentItem>().Select(item => new NavigationItem<EquipmentItem>(item, item.GetDescription())).ToList();
             var inventoryItems = _character.Inventory.Items.Select(item => new NavigationItem<InventoryItem>(item, item?.Item?.Name ?? string.Empty)).ToList();
-            _attributeNavigation = new NavigationController<DevelopersQuest.Core.Character.Attribute>(attributeItems);
+            _attributeNavigation = new NavigationController<DevelopersQuest.Core.Character.AttributeType>(attributeItems);
             _combatStatNavigation = new NavigationController<CombatStatType>(combatStatItems);
             //_equipmentNavigation = new NavigationController<EquipmentItem>(attributeItems);
             _inventoryNavigation = new NavigationController<InventoryItem>(inventoryItems);

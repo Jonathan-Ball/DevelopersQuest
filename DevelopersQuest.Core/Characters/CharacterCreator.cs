@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 
-namespace DevelopersQuest.Core.Character
+namespace DevelopersQuest.Core.Characters
 {
     public class CharacterCreator
     {
@@ -17,7 +17,7 @@ namespace DevelopersQuest.Core.Character
         public int AvailablePoints { get; private set; } = StartingBonusPoints;
 
 
-        public bool IncreaseStat(Attribute attribute)
+        public bool IncreaseStat(AttributeType attribute)
         {
             if (AvailablePoints <= 0)
                 return false;
@@ -30,7 +30,7 @@ namespace DevelopersQuest.Core.Character
             return true;
         }
 
-        public bool DecreaseStat(Attribute attribute)
+        public bool DecreaseStat(AttributeType attribute)
         {
             if (!Player.BaseAttributes.TryDecrease(attribute))
                 return false;

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace DevelopersQuest.Core.Character
+namespace DevelopersQuest.Core.Characters
 {
     public class Player : Character
     {
