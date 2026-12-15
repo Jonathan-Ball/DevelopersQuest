@@ -1,6 +1,6 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Navigation;
-using DevelopersQuest.Core.Character;
+using DevelopersQuest.Core.Characters;
 using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Terminal;
 using Spectre.Console;

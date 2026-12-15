@@ -3,13 +3,13 @@
     <Project Path="DevelopersQuest.Api/DevelopersQuest.Api.csproj" Id="ff216f6a-787b-4847-987a-5235c39982ab" />
     <Project Path="DevelopersQuest.Console/DevelopersQuest.Console.csproj" />
     <Project Path="DevelopersQuest.Core/DevelopersQuest.Core.csproj" Id="b9c56471-a195-45be-93e4-57a39f3652e1" />
+    <Project Path="DevelopersQuest.Desktop/DevelopersQuest.Desktop.csproj" Id="016f5307-d53b-458a-b35f-16e4dbf6b6a2" />
     <Project Path="DevelopersQuest.Infrastructure/DevelopersQuest.Infrastructure.csproj" Id="884a96fb-e143-484f-b242-dbc912088f6f" />
     <Project Path="DevelopersQuest.Rendering/DevelopersQuest.Rendering.csproj" Id="311062a2-df35-49ca-be6a-39d58d6e54ee" />
+    <Project Path="Stride/DevelopersQuest.Game/DevelopersQuest.Game.csproj" />
+    <Project Path="Stride/DevelopersQuest.Windows/DevelopersQuest.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="DevelopersQuest.Tests/DevelopersQuest.Tests.csproj" Id="f4903475-1b12-4745-92ee-626469d970ea" />
   </Folder>
-  <Project Path="DevelopersQuest.Desktop/DevelopersQuest.Desktop.csproj" Id="016f5307-d53b-458a-b35f-16e4dbf6b6a2" />
-  <Project Path="Stride/DevelopersQuest.Game/DevelopersQuest.Game.csproj" />
-  <Project Path="Stride/DevelopersQuest.Windows/DevelopersQuest.Windows.csproj" />
 </Solution>

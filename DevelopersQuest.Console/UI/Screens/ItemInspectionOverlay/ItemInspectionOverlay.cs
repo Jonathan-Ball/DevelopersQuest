@@ -65,55 +65,55 @@ public class ItemInspectionOverlay : Screen
     int width,
     int height)
     {
-        renderer.DrawPanel(x, y, width, height, "Item Information");
+        //renderer.DrawPanel(x, y, width, height, "Item Information");
 
-        int cx = x + 3;
-        int cw = width - 6;
-        int row = y + 2;
+        //int cx = x + 3;
+        //int cw = width - 6;
+        //int row = y + 2;
 
-        renderer.WriteAt(cx, row++, _item.Name ?? "Unknown Item", GameColorPalette.ForRarity(_item.Rarity));
-        row += renderer.WriteWrapped(cx, row, cw, _item.Description ?? string.Empty, GameColorPalette.Secondary, 3);
-        row++;
+        //renderer.WriteAt(cx, row++, _item.Name ?? "Unknown Item", GameColorPalette.ForRarity(_item.Rarity));
+        //row += renderer.WriteWrapped(cx, row, cw, _item.Description ?? string.Empty, GameColorPalette.Secondary, 3);
+        //row++;
 
-        renderer.DrawDivider(cx, row++, cw, "General");
-        renderer.DrawRow(cx, row++, cw, "Type", _item.ItemType.GetDescription());
-        renderer.DrawRow(cx, row++, cw, "Rarity", _item.Rarity.ToString(), valueColor: GameColorPalette.ForRarity(_item.Rarity));
-        renderer.DrawRow(cx, row++, cw, "Weight", $"{_item.Weight:0.0} kg");
-        renderer.DrawRow(cx, row++, cw, "Value", $"{_item.Value} gold");
+        //renderer.DrawDivider(cx, row++, cw, "General");
+        //renderer.DrawRow(cx, row++, cw, "Type", _item.ItemType.GetDescription());
+        //renderer.DrawRow(cx, row++, cw, "Rarity", _item.Rarity.ToString(), valueColor: GameColorPalette.ForRarity(_item.Rarity));
+        //renderer.DrawRow(cx, row++, cw, "Weight", $"{_item.Weight:0.0} kg");
+        //renderer.DrawRow(cx, row++, cw, "Value", $"{_item.Value} gold");
 
-        if (_item is EquipmentItem equipment)
-        {
-            if (equipment.CombatStatModifiers.Count > 0)
-            {
-                row++;
-                renderer.DrawDivider(cx, row++, cw, "Combat");
+        //if (_item is EquipmentItem equipment)
+        //{
+        //    if (equipment.CombatStatModifiers.Count > 0)
+        //    {
+        //        row++;
+        //        renderer.DrawDivider(cx, row++, cw, "Combat");
 
-                foreach (var m in equipment.CombatStatModifiers)
-                    renderer.DrawRow(cx, row++, cw, Pretty(m.Target.ToString()), FormatModifier(m.ModifierValue, m.ModifierType),
-                                     valueColor: m.ModifierValue >= 0 ? GameColorPalette.Bonus : GameColorPalette.Negative);
-            }
+        //        foreach (var m in equipment.CombatStatModifiers)
+        //            renderer.DrawRow(cx, row++, cw, Pretty(m.Target.ToString()), FormatModifier(m.ModifierValue, m.ModifierType),
+        //                             valueColor: m.ModifierValue >= 0 ? GameColorPalette.Bonus : GameColorPalette.Negative);
+        //    }
 
-            if (equipment.AttributeModifiers.Count > 0)
-            {
-                row++;
-                renderer.DrawDivider(cx, row++, cw, "Attributes");
+        //    if (equipment.AttributeModifiers.Count > 0)
+        //    {
+        //        row++;
+        //        renderer.DrawDivider(cx, row++, cw, "Attributes");
 
-                foreach (var m in equipment.AttributeModifiers)
-                    renderer.DrawRow(cx, row++, cw, Pretty(m.Target.ToString()), FormatModifier(m.ModifierValue, m.ModifierType),
-                                     valueColor: m.ModifierValue >= 0 ? GameColorPalette.Bonus : GameColorPalette.Negative);
-            }
-        }
+        //        foreach (var m in equipment.AttributeModifiers)
+        //            renderer.DrawRow(cx, row++, cw, Pretty(m.Target.ToString()), FormatModifier(m.ModifierValue, m.ModifierType),
+        //                             valueColor: m.ModifierValue >= 0 ? GameColorPalette.Bonus : GameColorPalette.Negative);
+        //    }
+        //}
 
-        if (_item is Consumable consumable && consumable.Effects.Count > 0)
-        {
-            row++;
-            renderer.DrawDivider(cx, row++, cw, "Effects");
+        //if (_item is Consumable consumable && consumable.Effects.Count > 0)
+        //{
+        //    row++;
+        //    renderer.DrawDivider(cx, row++, cw, "Effects");
 
-            foreach (var e in consumable.Effects)
-                renderer.DrawRow(cx, row++, cw, Pretty(e.Type.ToString()),
-                                 e.DurationSeconds > 0 ? $"{e.Amount:0} for {e.DurationSeconds:0}s" : $"{e.Amount:0}",
-                                 valueColor: GameColorPalette.Bonus);
-        }
+        //    foreach (var e in consumable.Effects)
+        //        renderer.DrawRow(cx, row++, cw, Pretty(e.Type.ToString()),
+        //                         e.DurationSeconds > 0 ? $"{e.Amount:0} for {e.DurationSeconds:0}s" : $"{e.Amount:0}",
+        //                         valueColor: GameColorPalette.Bonus);
+        //}
     }
 
     private static string FormatModifier(double value, ModifierType type) =>

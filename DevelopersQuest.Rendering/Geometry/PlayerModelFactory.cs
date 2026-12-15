@@ -1,6 +1,6 @@
 ﻿using DevelopersQuest.Core.Stats;
 using DevelopersQuest.Rendering.Geometry;
-using CharacterAttribute = DevelopersQuest.Core.Character.AttributeType;
+using CharacterAttribute = DevelopersQuest.Core.Characters.AttributeType;
 
 /// <summary>
 /// Fixed points on the body where gear attaches. Real-world units: 1 unit = 1 metre.

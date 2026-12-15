@@ -1,9 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>DevelopersQuest</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Stride.CommunityToolkit.ImGui" Version="1.0.0-preview.70" />
     <PackageReference Include="Stride.Engine" Version="4.4.3" />
     <PackageReference Include="Stride.Video" Version="4.4.3" />
     <PackageReference Include="Stride.Physics" Version="4.4.3" />

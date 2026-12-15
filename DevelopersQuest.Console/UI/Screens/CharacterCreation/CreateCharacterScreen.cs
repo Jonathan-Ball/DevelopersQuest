@@ -1,6 +1,6 @@
 ﻿using DevelopersQuest.Console.UI.Core;
 using DevelopersQuest.Console.UI.Navigation;
-using DevelopersQuest.Core.Character;
+using DevelopersQuest.Core.Characters;
 using DevelopersQuest.Core.Extensions;
 using DevelopersQuest.Rendering.Colors;
 using DevelopersQuest.Rendering.Renderers;
@@ -12,25 +12,25 @@ namespace DevelopersQuest.Console.UI.Screens.CharacterCreation
 {
     public class CreateCharacterScreen : Screen
     {
-        private readonly NavigationController<DevelopersQuest.Core.Character.AttributeType> _navigation;
+        private readonly NavigationController<AttributeType> _navigation;
         private readonly CharacterCreator _creator = new();
         private string _characterName = string.Empty;
         private bool _isEditingName;
         private CharacterCreationFocus _focus = CharacterCreationFocus.Name;
-        private readonly DevelopersQuest.Core.Character.AttributeType[] _attributes = Enum.GetValues<DevelopersQuest.Core.Character.AttributeType>();
+        private readonly AttributeType[] _attributes = Enum.GetValues<AttributeType>();
         private readonly PlayerModelRenderer _modelRenderer = new();
 
         public event Action<Player>? OnCharacterCreated;
 
         public CreateCharacterScreen()
         {
-            var items = Enum.GetValues<DevelopersQuest.Core.Character.AttributeType>()
-                .Select(item => new NavigationItem<DevelopersQuest.Core.Character.AttributeType>(
+            var items = Enum.GetValues<AttributeType>()
+                .Select(item => new NavigationItem<AttributeType>(
                     item,
                     item.GetDescription()))
                 .ToList();
 
-            _navigation = new NavigationController<DevelopersQuest.Core.Character.AttributeType>(items);
+            _navigation = new NavigationController<AttributeType>(items);
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
