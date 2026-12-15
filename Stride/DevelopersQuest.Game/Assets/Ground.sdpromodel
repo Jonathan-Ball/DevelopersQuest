@@ -1,0 +1,13 @@
+!ProceduralModelAsset
+Id: 08F04FB6-9B47-4098-B6AB-3C37271DD25C
+SerializedVersion: {Stride: 2.0.0.0}
+Tags: []
+Type: !PlaneProceduralModel
+    Size: {X: 10.0, Y: 10.0}
+    Tessellation: {X: 1, Y: 1}
+    Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+    UvScale: {X: 1.0, Y: 1.0}
+    LocalOffset: {X: 0.0, Y: 0.0, Z: 0.0}
+    NumberOfTextureCoordinates: 10
+    MaterialInstance:
+        Material: 1D5C9228-F2E0-42E3-92EE-7ACA21537860:Ground Material

@@ -1,0 +1,12 @@
+!ProceduralModelAsset
+Id: CC62E882-4DC6-4955-95D8-E080A115549B
+SerializedVersion: {Stride: 2.0.0.0}
+Tags: []
+Type: !SphereProceduralModel
+    Tessellation: 30
+    Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+    UvScale: {X: 1.0, Y: 1.0}
+    LocalOffset: {X: 0.0, Y: 0.0, Z: 0.0}
+    NumberOfTextureCoordinates: 10
+    MaterialInstance:
+        Material: C9B71896-4CB0-41D5-B01C-B4FA2BEF1CD4:Sphere Material
