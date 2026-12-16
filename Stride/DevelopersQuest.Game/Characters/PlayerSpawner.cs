@@ -3,7 +3,6 @@ using DevelopersQuest.Core.Characters;
 using Stride.Core;
 using Stride.Engine;
 using System;
-using static SixLabors.ImageSharp.Metadata.Profiles.Exif.EncodedString;
 
 namespace DevelopersQuest.Characters
 {
@@ -30,6 +29,7 @@ namespace DevelopersQuest.Characters
             character.SetName("TestMan");
 
             PlayerEntity = Spawner.Spawn(character, PlayerSpawn.Transform.Position);
+            PlayerEntity.Add(new PlayerController { Camera = PlayerCamera });
             PlayerCamera.Target = PlayerEntity;
         }
     }

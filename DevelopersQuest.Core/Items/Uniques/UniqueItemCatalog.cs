@@ -15,19 +15,18 @@ namespace DevelopersQuest.Core.Items.Uniques
             BonusCombatStatModifiers: [new(CombatStatTargetType.MaxHealth, 1000, ModifierType.Flat)],
             BonusAttributeModifiers: [new(AttributeType.Strength, 10, ModifierType.Percentage)]),
 
-        // Moved here from CombatEngine's test items. The old +10 armour bonus is now part of its base armour (8 + 10).
-        new(UniqueItemType.HelmetOfMagicWarding, ItemType.IronHelmet,
+            new(UniqueItemType.HelmetOfMagicWarding, ItemType.IronHelmet,
             "Helmet of Magic Warding", "A basic magic resistance helmet.",
             Rarity.Rare, Value: 1000,
             ArmorStats: new(Armor: 18, MagicResist: 15),
             BonusCombatStatModifiers: [new(CombatStatTargetType.MaxHealth, 5, ModifierType.Percentage)],
             BonusAttributeModifiers:
-            [
-                new(AttributeType.Intelligence, 10, ModifierType.Flat),
-                new(AttributeType.Constitution, 10, ModifierType.Percentage),
-                new(AttributeType.Intelligence, 10, ModifierType.Percentage)
-            ]),
-    ]);
+                [
+                    new(AttributeType.Intelligence, 10, ModifierType.Flat),
+                    new(AttributeType.Constitution, 10, ModifierType.Percentage),
+                    new(AttributeType.Intelligence, 10, ModifierType.Percentage)
+                ]),
+            ]);
 
         public static UniqueItemDefinition Get(UniqueItemType type) => Definitions.TryGetValue(type, out var d) ? d : throw new KeyNotFoundException($"No unique definition for {type}.");
 

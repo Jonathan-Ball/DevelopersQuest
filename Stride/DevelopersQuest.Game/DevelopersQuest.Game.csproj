@@ -2,17 +2,18 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>DevelopersQuest</RootNamespace>
-	<Nullable>enable</Nullable>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Stride.BepuPhysics" Version="4.4.4" />
+    <PackageReference Include="Stride.BepuPhysics.Debug" Version="4.4.4" />
     <PackageReference Include="Stride.CommunityToolkit.ImGui" Version="1.0.0-preview.70" />
-    <PackageReference Include="Stride.Engine" Version="4.4.3" />
-    <PackageReference Include="Stride.Video" Version="4.4.3" />
-    <PackageReference Include="Stride.Physics" Version="4.4.3" />
-    <PackageReference Include="Stride.Navigation" Version="4.4.3" />
-    <PackageReference Include="Stride.Particles" Version="4.4.3" />
-    <PackageReference Include="Stride.UI" Version="4.4.3" />
-    <PackageReference Include="Stride.AssetCompiler" Version="4.4.3" IncludeAssets="build;buildTransitive" />
+    <PackageReference Include="Stride.Engine" Version="4.4.4" />
+    <PackageReference Include="Stride.Navigation" Version="4.4.4" />
+    <PackageReference Include="Stride.Video" Version="4.4.4" />
+    <PackageReference Include="Stride.Particles" Version="4.4.4" />
+    <PackageReference Include="Stride.UI" Version="4.4.4" />
+    <PackageReference Include="Stride.AssetCompiler" Version="4.4.4" IncludeAssets="build;buildTransitive" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\DevelopersQuest.Core\DevelopersQuest.Core.csproj" />
@@ -22,6 +23,5 @@
     <Folder Include="Debug\" />
     <Folder Include="World\" />
     <Folder Include="UI\" />
-    <Folder Include="Player\" />
   </ItemGroup>
 </Project>

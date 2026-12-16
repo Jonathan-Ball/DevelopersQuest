@@ -1,6 +1,6 @@
 !SceneAsset
 Id: d007bc1a-fed2-4e3f-a9d4-cde057c911cd
-SerializedVersion: {Stride: 3.1.0.1}
+SerializedVersion: {Stride: 3.1.0.2}
 Tags: []
 ChildrenIds: []
 Offset: {X: 0.0, Y: 0.0, Z: 0.0}
@@ -36,6 +36,10 @@ Hierarchy:
                     ae9d5b9355f0787dcbdd6d1eea359c51: !DevelopersQuest.Characters.CharacterSpawner,DevelopersQuest.Game
                         Id: 33965993-ce48-40e9-9648-8e6abc722ec9
                         CharacterModel: f68ea240-695a-4de5-9884-60d77544fcd6:Models/mannequinModel
+                        CapsuleRadius: 0.3
+                        CapsuleLength: 1.2
+                        MoveSpeed: 4.5
+                        SpawnHeightOffset: 0.05
                     fd08af861ce5aec6acde9a9e4dc63758: !DevelopersQuest.Characters.PlayerSpawner,DevelopersQuest.Game
                         Id: 247b28de-d506-478d-bdec-602ec8136a42
                         Spawner: ref!! 33965993-ce48-40e9-9648-8e6abc722ec9
@@ -46,6 +50,14 @@ Hierarchy:
                         IsFullscreen: false
                         PreferredBackBufferWidth: 1920
                         PreferredBackBufferHeight: 1080
+                    e232ae19a1b036121cab78a7728c5c31: !Stride.BepuPhysics.Debug.DebugRenderComponent,Stride.BepuPhysics.Debug
+                        Id: 6c7b3c01-73b7-47e9-8a5b-ec03c30aa500
+                        Key: F11
+                        Visible: true
+                        ShowShapes: true
+                        ShowContactPoints: false
+                        ShowContactNormals: false
+                        ContactSize: 0.25
         -   Entity:
                 Id: aa343696-abf9-42fd-9991-8e73bb0144f7
                 Name: Directional light
@@ -85,6 +97,21 @@ Hierarchy:
                         Id: 22e20bcb-ef47-4d37-9769-4f21b5680b9a
                         Model: 08f04fb6-9b47-4098-b6ab-3c37271dd25c:Ground
                         Materials: {}
+                    d4eee34b2fe8d0f10601df649854fdda: !Stride.BepuPhysics.StaticComponent,Stride.BepuPhysics
+                        Id: c9ac3267-2a2c-4dfa-b220-eb986365f611
+                        Collider: !Stride.BepuPhysics.Definitions.Colliders.CompoundCollider,Stride.BepuPhysics
+                            Colliders:
+                                9b3f1522abdaab5fba34a22d81a31849: !Stride.BepuPhysics.Definitions.Colliders.BoxCollider,Stride.BepuPhysics
+                                    Mass: 1.0
+                                    PositionLocal: {X: 0.0, Y: 0.0, Z: 0.0}
+                                    RotationLocal: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
+                                    Size: {X: 10.0, Y: 0.0, Z: 10.0}
+                        SpringFrequency: 30.0
+                        SpringDampingRatio: 3.0
+                        FrictionCoefficient: 1.0
+                        MaximumRecoveryVelocity: 1000.0
+                        CollisionGroup: {}
+                        ContactEventHandler: null
         -   Entity:
                 Id: c9db94a5-f792-451d-b05c-630689197cc4
                 Name: Camera
