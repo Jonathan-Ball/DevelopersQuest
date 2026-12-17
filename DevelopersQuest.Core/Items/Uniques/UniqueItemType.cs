@@ -4,8 +4,8 @@ namespace DevelopersQuest.Core.Items.Uniques
 {
     public enum UniqueItemType
     {
-        [Description("Godhand")]
-        Godhand,
+        [Description("Godbrand")]
+        Godbrand,
 
         [Description("Helmet of Magic Warding")]
         HelmetOfMagicWarding
