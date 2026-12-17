@@ -22,6 +22,5 @@
   <ItemGroup>
     <Folder Include="Debug\" />
     <Folder Include="World\" />
-    <Folder Include="UI\" />
   </ItemGroup>
 </Project>

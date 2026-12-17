@@ -1,4 +1,5 @@
 ﻿using DevelopersQuest.Cameras;
+using DevelopersQuest.Core;
 using Stride.BepuPhysics;
 using Stride.Core;
 using Stride.Core.Mathematics;
@@ -12,6 +13,7 @@ namespace DevelopersQuest.Characters
     public class PlayerController : SyncScript
     {
         private Entity? _model;
+        private InputModeService? _inputMode;
         private CharacterComponent? _character;
 
         [DataMemberIgnore]
@@ -22,6 +24,8 @@ namespace DevelopersQuest.Characters
         public override void Start()
         {
             base.Start();
+
+            _inputMode = Services.GetService<InputModeService>() ?? throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputMode)} is not assigned. InputModeService may not be registered correctly in the root scene");
 
             _character = Entity.Get<CharacterComponent>() ?? throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': no {nameof(CharacterComponent)} found on this entity.");
 
@@ -37,21 +41,24 @@ namespace DevelopersQuest.Characters
         {
             if (_character is null || _model is null || Camera is null) return;
 
-            // 1. Read WASD into a 2D input (X = right/left, Y = forward/back).
+            if (_inputMode.Mode != InputMode.Gameplay)
+            {
+                _character.MoveVector = Vector2.Zero;
+                return;
+            }
+
             var input = Vector2.Zero;
             if (Input.IsKeyDown(Keys.W)) input.Y += 1;
             if (Input.IsKeyDown(Keys.S)) input.Y -= 1;
             if (Input.IsKeyDown(Keys.D)) input.X += 1;
             if (Input.IsKeyDown(Keys.A)) input.X -= 1;
 
-            // 2. Camera forward/right, flattened onto the ground (yaw only).
             var yaw = MathUtil.DegreesToRadians(Camera.Yaw);
             var sin = MathF.Sin(yaw);
             var cos = MathF.Cos(yaw);
             var forward = new Vector3(-sin, 0, -cos);
             var right = new Vector3(cos, 0, -sin);
 
-            // 3. Combine, normalize (no faster diagonals), hand to Bepu. Bepu applies Speed itself.
             var direction = forward * input.Y + right * input.X;
             if (direction.LengthSquared() > 0)
             {
@@ -59,7 +66,6 @@ namespace DevelopersQuest.Characters
             }
             _character.MoveVector = new Vector2(direction.X, direction.Z);
 
-            // 4. Face where the camera looks, even when standing still.
             var modelYaw = yaw + MathUtil.DegreesToRadians(ModelYawOffset);
             _model.Transform.Rotation = Quaternion.RotationY(modelYaw);
         }

@@ -10,7 +10,28 @@ Hierarchy:
         - ref!! 9198f7d6-d446-4a0a-84ef-9ab013282f6b
         - ref!! 824eef13-6a0f-48a4-be67-e38a2bc23409
         - ref!! f58392b6-91ff-493e-87e8-f08ea4a4bf58
+        - ref!! 1871cd30-eec4-444e-b9e9-dd8df4c86805
     Parts:
+        -   Entity:
+                Id: 1871cd30-eec4-444e-b9e9-dd8df4c86805
+                Name: Spot light
+                Components:
+                    c80673dcfcf589cb7b246af72254f29f: !TransformComponent
+                        Id: 749f3ed3-0a68-4f5b-a39d-cf04662ff62b
+                        Position: {X: 0.0, Y: 8.880149, Z: 0.0}
+                        Rotation: {X: -0.70710677, Y: 0.0, Z: 0.0, W: 0.70710677}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}
+                    05d35df792fd4ba9de107c803122338d: !LightComponent
+                        Id: 1ad2e03c-cc81-4cca-8015-0f462c5192ce
+                        Type: !LightSpot
+                            Color: !ColorRgbProvider
+                                Value: {R: 1.0, G: 1.0, B: 1.0}
+                            UVScale: {X: 1.0, Y: 1.0}
+                            UVOffset: {X: 0.0, Y: 0.0}
+                            Shadow:
+                                BiasParameters:
+                                    DepthBias: 0.001
         -   Entity:
                 Id: 824eef13-6a0f-48a4-be67-e38a2bc23409
                 Name: Ambient light
@@ -32,8 +53,8 @@ Hierarchy:
                 Components:
                     90de4aec857a92dc53dfcde795ae4671: !TransformComponent
                         Id: b8e80e46-2569-40e4-8057-ac6e55944733
-                        Position: {X: 0.0, Y: 2.309632, Z: 0.0}
-                        Rotation: {X: -0.38268346, Y: 0.0, Z: 0.0, W: 0.9238795}
+                        Position: {X: 0.0, Y: 5.738241, Z: 9.743205}
+                        Rotation: {X: -0.107726574, Y: 0.0, Z: 0.0, W: 0.99418056}
                         Scale: {X: 1.0, Y: 1.0, Z: 1.0}
                         Children: {}
                     75677ec7b552a3d77f1192033acf3174: !CameraComponent
@@ -50,27 +71,12 @@ Hierarchy:
                         Id: 9ef79714-3462-403a-8d1e-1ffaffb4248b
                         Position: {X: 0.0, Y: 0.0, Z: 0.0}
                         Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
-                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Scale: {X: 3.0, Y: 1.0, Z: 3.0}
                         Children: {}
                     deb336a23085d13904bc8d091ff606d6: !ModelComponent
                         Id: e2a0d8e4-d037-442f-932d-ec2eaddc97fe
                         Model: 08f04fb6-9b47-4098-b6ab-3c37271dd25c:Ground
                         Materials: {}
-                    d4eee34b2fe8d0f10601df649854fdda: !Stride.BepuPhysics.StaticComponent,Stride.BepuPhysics
-                        Id: 54fa2cba-0cee-4134-8a0e-7084e27c1d62
-                        Collider: !Stride.BepuPhysics.Definitions.Colliders.CompoundCollider,Stride.BepuPhysics
-                            Colliders:
-                                9b3f1522abdaab5fba34a22d81a31849: !Stride.BepuPhysics.Definitions.Colliders.BoxCollider,Stride.BepuPhysics
-                                    Mass: 1.0
-                                    PositionLocal: {X: 0.0, Y: 0.0, Z: 0.0}
-                                    RotationLocal: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
-                                    Size: {X: 10.0, Y: 0.0, Z: 10.0}
-                        SpringFrequency: 30.0
-                        SpringDampingRatio: 3.0
-                        FrictionCoefficient: 1.0
-                        MaximumRecoveryVelocity: 1000.0
-                        CollisionGroup: {}
-                        ContactEventHandler: null
         -   Entity:
                 Id: f58392b6-91ff-493e-87e8-f08ea4a4bf58
                 Name: Skybox

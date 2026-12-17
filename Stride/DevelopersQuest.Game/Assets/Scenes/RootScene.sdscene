@@ -1,0 +1,53 @@
+!SceneAsset
+Id: c214af7a-f369-4577-92dc-ba97a1e8076f
+SerializedVersion: {Stride: 3.1.0.2}
+Tags: []
+ChildrenIds: []
+Offset: {X: 0.0, Y: 0.0, Z: 0.0}
+Hierarchy:
+    RootParts:
+        - ref!! b3ffc1d6-a49f-4921-8de9-77284ffaea56
+        - ref!! 28d5551c-2120-4edf-a6aa-7358303faa41
+    Parts:
+        -   Entity:
+                Id: 28d5551c-2120-4edf-a6aa-7358303faa41
+                Name: UI
+                Components:
+                    c2a0e6c0d5828af82e40d13949a27768: !TransformComponent
+                        Id: 4c4983cd-8f01-41ba-a0b5-2538fd166a3c
+                        Position: {X: 0.0, Y: 0.0, Z: 0.0}
+                        Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}
+                    fe65c4735c4377b612f9cf614f998f2b: !UIComponent
+                        Id: eacbd5b1-b9d2-4ede-bfcd-e56d8665c24f
+                        Page: null
+                        Resolution: {X: 1920.0, Y: 1080.0, Z: 1000.0}
+                        Size: {X: 1.28, Y: 0.72, Z: 1.0}
+                        ResolutionStretch: FixedHeightAdaptableWidth
+                    1be89d254fe0f26f8b97a36bd31d5999: !DevelopersQuest.UI.Screens.ScreenManager,DevelopersQuest.Game
+                        Id: b3278cb0-6283-42aa-8546-493acbe908c5
+                        TitleFont: 6987a520-aca7-4e6c-9f18-12be1fb5a2e0:UI/Fonts/TitleFont
+                        BodyFont: 08c884b5-953b-41da-8b93-066f1a0d90e7:UI/Fonts/BodyFont
+                        SceneLoader: ref!! 482a3767-fc3a-42e8-870a-fb9a0a7411e5
+                        GameplayScene: d007bc1a-fed2-4e3f-a9d4-cde057c911cd:Scenes/MainScene
+                        MenuScene: 53cfff0c-0362-44b0-9818-0f9e3762f56f:Scenes/MainMenuScene
+                        InventoryKey: I
+                        PauseKey: Pause
+                        EscapeKey: Escape
+                        InputModeService: ref!! a67b97c1-37fa-423c-a7d5-85dfa129ddfa
+        -   Entity:
+                Id: b3ffc1d6-a49f-4921-8de9-77284ffaea56
+                Name: GameManager
+                Components:
+                    3e9731d68a9866d89b2cdb1011662f7f: !TransformComponent
+                        Id: 8a664f01-2c84-44c9-ad0c-e9fde7283f33
+                        Position: {X: 0.0, Y: 0.0, Z: 0.0}
+                        Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
+                        Scale: {X: 1.0, Y: 1.0, Z: 1.0}
+                        Children: {}
+                    06d5218453a904282cf09a242133a0ea: !DevelopersQuest.Core.SceneLoader,DevelopersQuest.Game
+                        Id: 482a3767-fc3a-42e8-870a-fb9a0a7411e5
+                        InitialScene: 53cfff0c-0362-44b0-9818-0f9e3762f56f:Scenes/MainMenuScene
+                    a7d529362014fb24393f9e1c235c10b4: !DevelopersQuest.Core.InputModeService,DevelopersQuest.Game
+                        Id: a67b97c1-37fa-423c-a7d5-85dfa129ddfa

@@ -1,16 +1,17 @@
-﻿using Stride.Core;
+﻿using DevelopersQuest.Core;
+using Stride.Core;
 using Stride.Core.Mathematics;
 using Stride.Engine;
 using Stride.Input;
+using System;
 
 namespace DevelopersQuest.Cameras
 {
     public class PlayerCamera : SyncScript
     {
-        private bool _isMouseCaptured;
-
         [DataMemberIgnore]
         public Entity? Target { get; set; }
+        private InputModeService _inputMode;
 
         public float Yaw { get; set; } = 180;
         public float Pitch { get; set; } = -20;
@@ -27,26 +28,26 @@ namespace DevelopersQuest.Cameras
         {
             base.Start();
 
-            Priority = 100;
+            _inputMode = Services.GetService<InputModeService>();
+            if (_inputMode is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputMode)} is not assigned. InputModeService may not be registered correctly in the root scene");
 
-            CaptureMouse();
+            // EXERCISE 6: Look up the InputModeService from Services.
+            //   Hint: Services.GetService<T>() returns null if it isn't registered.
+            //   Question: when could it be null? (Try running the gameplay scene on its own
+            //   from Game Studio, without the Root scene.)
+            //   Options for handling null:
+            //     A) Log an error and let the camera do nothing
+            //     B) Treat "no service" as Gameplay mode, so the scene still works standalone
+            //   Which one would you rather have while testing? A but i thought we should throw cos this is kinda critical to the game working properly
         }
 
         public override void Update()
         {
             if (Target is null) return;
 
-            // TODO: move to input mode owner
-            if (_isMouseCaptured && Input.IsKeyPressed(Keys.Escape))
-            {
-                ReleaseMouse();
-            }
-            else if (!_isMouseCaptured && Input.IsMouseButtonPressed(MouseButton.Left))
-            {
-                CaptureMouse();
-            }
+            var acceptMouseInput = _inputMode.Mode == InputMode.Gameplay;
 
-            if (_isMouseCaptured)
+            if (acceptMouseInput)
             {
                 var delta = Input.MouseDelta;
                 Yaw -= delta.X * Sensitivity;
@@ -69,20 +70,6 @@ namespace DevelopersQuest.Cameras
 
             Entity.Transform.Position = position;
             Entity.Transform.Rotation = rotation;
-        }
-
-        private void CaptureMouse()
-        {
-            Input.LockMousePosition(true);
-            Game.IsMouseVisible = false;
-            _isMouseCaptured = true;
-        }
-
-        private void ReleaseMouse()
-        {
-            Input.UnlockMousePosition();
-            Game.IsMouseVisible = true;
-            _isMouseCaptured = false;
         }
     }
 }
