@@ -48,8 +48,8 @@ Hierarchy:
                     84a7590c80c63c2d0e1151aa6a2e7f6e: !DevelopersQuest.DisplaySettings,DevelopersQuest.Game
                         Id: e9f08cf9-481f-4fb7-886b-12d8c69876bf
                         IsFullscreen: false
-                        PreferredBackBufferWidth: 1920
-                        PreferredBackBufferHeight: 1080
+                        PreferredBackBufferWidth: 1280
+                        PreferredBackBufferHeight: 720
                     e232ae19a1b036121cab78a7728c5c31: !Stride.BepuPhysics.Debug.DebugRenderComponent,Stride.BepuPhysics.Debug
                         Id: 6c7b3c01-73b7-47e9-8a5b-ec03c30aa500
                         Key: F11

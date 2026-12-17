@@ -2,7 +2,7 @@
 Id: f0b6da57-3426-4b85-85c5-b614e815fe5a
 SerializedVersion: {Stride: 3.1.0.1}
 Tags: []
-DefaultScene: d007bc1a-fed2-4e3f-a9d4-cde057c911cd:MainScene
+DefaultScene: 53cfff0c-0362-44b0-9818-0f9e3762f56f:MainMenuScene
 GraphicsCompositor: ae559d32-8011-46a2-9731-696e9907841a:GraphicsCompositor
 Defaults:
     - !Stride.Audio.AudioEngineSettings,Stride.Audio

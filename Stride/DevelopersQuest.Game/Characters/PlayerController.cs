@@ -11,13 +11,13 @@ namespace DevelopersQuest.Characters
 {
     public class PlayerController : SyncScript
     {
+        private Entity? _model;
+        private CharacterComponent? _character;
+
         [DataMemberIgnore]
         public PlayerCamera? Camera { get; set; }
-
         /// <summary>Extra rotation for models that are authored facing a different direction.</summary>
         public float ModelYawOffset { get; set; } = 180f;
-        private CharacterComponent? _character;
-        private Entity? _model;
 
         public override void Start()
         {
