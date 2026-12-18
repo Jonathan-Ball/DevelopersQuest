@@ -19,20 +19,11 @@ public class InputModeService : SyncScript
     public override void Start()
     {
         // Register so scripts in OTHER scenes (like your gameplay camera) can find us.
-        // Note: AddService throws if a service of this type is already registered.
         Services.AddService(this);
 
-        // EXERCISE 1: Make sure the mouse state matches Mode when the game starts.
-        //   The game boots into the main menu, so UI mode is right... but look closely
-        //   at SetMode below: it returns early if the mode isn't changing.
-        //   So what happens if you call SetMode(InputMode.UI) here?
-        //   Options:
-        //     A) Call ReleaseMouse() directly here
-        //     B) Give SetMode a 'force' parameter: SetMode(InputMode.UI, force: true)
-        //   Which is cleaner, and why? B release mouse only caters for InputMode.Gameplay and not InputMode.UI where as option be can be usefull for all cases
         SetMode(InputMode.UI, force: true);
 
-        Log.Info($"{nameof(InputModeService)}: initialized successfully.");
+        Log.Info($"Started on '{Entity.Name}'");
     }
 
     public override void Cancel()
@@ -45,6 +36,7 @@ public class InputModeService : SyncScript
     {
         if (Mode == mode && !force) return;
 
+        var previous = Mode;
         Mode = mode;
 
         switch (Mode)
@@ -58,6 +50,8 @@ public class InputModeService : SyncScript
             default:
                 throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unhandled input mode");
         }
+
+        Log.Info(force ? $"Input mode set: {previous} -> {mode} (forced)" : $"Input mode changed: {previous} -> {mode}");
 
         ModeChanged?.Invoke(mode);
     }

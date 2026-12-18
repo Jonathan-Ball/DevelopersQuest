@@ -1,5 +1,4 @@
 ﻿using DevelopersQuest.Core.Characters;
-using DevelopersQuest.UI.Screens;
 using Stride.BepuPhysics;
 using Stride.BepuPhysics.Definitions.Colliders;
 using Stride.Core.Mathematics;
@@ -34,7 +33,7 @@ namespace DevelopersQuest.Characters
                 throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(CharacterModel)} is not assigned. Assign it in Game Studio.");
             }
 
-            Log.Info($"{nameof(CharacterSpawner)}: initialized successfully.");
+            Log.Info($"Started on '{Entity.Name}'");
         }
 
         public Entity Spawn(Character character, Vector3 position = new Vector3())
@@ -48,7 +47,8 @@ namespace DevelopersQuest.Characters
             // Half the total capsule height, so the capsule's bottom sits at the root's origin (the feet).
             var capsuleCentreHeight = CapsuleLength / 2f + CapsuleRadius;
 
-            var rootEntity = new Entity()
+            // Named at creation, so any script on this entity can use the name from its first frame.
+            var rootEntity = new Entity(character.Name)
             {
                 new CharacterHost { Character = character },
                 new CharacterComponent
@@ -76,7 +76,7 @@ namespace DevelopersQuest.Characters
 
             Entity.Scene.Entities.Add(rootEntity);
 
-            Log.Info($"Character: {character.Name} spawned.");
+            Log.Info($"Spawned character '{character.Name}' (position={position})");
 
             return rootEntity;
         }

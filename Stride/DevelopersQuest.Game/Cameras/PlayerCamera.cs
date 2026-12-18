@@ -30,7 +30,7 @@ namespace DevelopersQuest.Cameras
             _inputModeService = Services.GetService<InputModeService>();
             if (_inputModeService is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputModeService)} is not assigned. InputModeService may not be registered correctly in the root scene");
 
-            Log.Info($"{nameof(PlayerCamera)}: initialized successfully.");
+            Log.Info($"Started on '{Entity.Name}'");
         }
 
         public override void Update()

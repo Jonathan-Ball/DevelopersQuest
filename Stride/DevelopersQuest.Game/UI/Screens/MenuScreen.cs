@@ -12,11 +12,13 @@ public sealed class MenuScreen<TOption> : IScreen where TOption : struct, Enum
     public UIElement Root { get; }
     public bool PausesGame { get; }
     public bool DimsBackground { get; }
+    public string Name { get; }
 
     public event Action<TOption>? OptionSelected;
 
     public MenuScreen(UiKit ui, string title, IEnumerable<MenuEntry<TOption>> entries, bool pausesGame = false, bool dimsBackground = false)
     {
+        Name = title;
         PausesGame = pausesGame;
         DimsBackground = dimsBackground;
 

@@ -1,6 +1,5 @@
 ﻿using DevelopersQuest.Cameras;
 using DevelopersQuest.Core.Characters;
-using DevelopersQuest.UI.Screens;
 using Stride.Core;
 using Stride.Engine;
 using System;
@@ -33,7 +32,7 @@ namespace DevelopersQuest.Characters
             PlayerEntity.Add(new PlayerController { Camera = PlayerCamera });
             PlayerCamera.Target = PlayerEntity;
 
-            Log.Info($"{nameof(PlayerSpawner)}: initialized successfully.");
+            Log.Info($"Player '{character.Name}' ready (controller and camera attached)");
         }
     }
 }

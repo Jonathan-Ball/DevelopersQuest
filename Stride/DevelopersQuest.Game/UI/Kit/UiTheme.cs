@@ -33,6 +33,6 @@ public static class UiTheme
     public const float DividerWidth = 400f;
 
     // Inventory
-    public const float InventoryPanelWidth = 1500f;
-    public const float InventoryPanelHeight = 850f;
+    public const float InventoryPanelWidth = 1600f;
+    public const float InventoryPanelHeight = 950f;
 }

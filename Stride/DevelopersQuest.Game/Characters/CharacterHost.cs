@@ -22,9 +22,7 @@ namespace DevelopersQuest.Characters
                 throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(Character)} is not assigned. It must be set in code before the entity is added to the scene.");
             }
 
-            Entity.Name = Character.Name;
-
-            Log.Info($"{nameof(CharacterHost)}: initialized successfully.");
+            Log.Info($"Started on '{Entity.Name}'");
         }
         public override void Update()
         {
@@ -32,7 +30,7 @@ namespace DevelopersQuest.Characters
             {
                 DebugText.Print($"Name: {Character.Name}", new Int2(20, 50));
                 DebugText.Print($"HP: {Character.CurrentHealth} / {Character.MaxHealth}", new Int2(20, 70));
-                DebugText.Print($"Level: {Character.Level} / {Character.MaxHealth}", new Int2(20, 90));
+                DebugText.Print($"Level: {Character.Level}", new Int2(20, 90));
             }
         }
     }

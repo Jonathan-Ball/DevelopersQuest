@@ -8,12 +8,14 @@ public sealed class InventoryScreen : IScreen
 {
     public UIElement Root { get; }
     public bool PausesGame => false;
-
     public bool DimsBackground => true;
+    public string Name { get; }
+
     public event Action? CloseRequested;
 
     public InventoryScreen(UiKit ui)
     {
+        Name = "Inventory";
         var content = ui.VerticalStack(new Thickness(0, UiTheme.MenuContentTop, 0, 0));
 
         content.Children.Add(ui.Heading("Inventory"));

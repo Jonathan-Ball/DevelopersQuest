@@ -43,6 +43,7 @@ public class ScreenManager : SyncScript
     {
         if (TitleFont is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(TitleFont)} is not assigned. Assign it in Game Studio.");
         if (BodyFont is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(BodyFont)} is not assigned. Assign it in Game Studio.");
+        if (SceneLoader is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(SceneLoader)} is not assigned. Assign it in Game Studio.");
         if (InputModeService is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(InputModeService)} is not assigned. Assign it in Game Studio.");
         if (GameplayScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(GameplayScene)} is not assigned. Assign it in Game Studio.");
         if (MenuScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(MenuScene)} is not assigned. Assign it in Game Studio.");
@@ -68,7 +69,7 @@ public class ScreenManager : SyncScript
 
         Push(_mainMenu);
 
-        Log.Info($"{nameof(ScreenManager)}: initialized successfully.");
+        Log.Info($"Started on '{Entity.Name}'");
     }
 
     private void OnInventoryCloseRequested()
@@ -84,7 +85,8 @@ public class ScreenManager : SyncScript
             case MainMenuOption.Settings: Push(_settingsMenu); break;
             case MainMenuOption.Dev: Push(_devMenu); break;
             case MainMenuOption.Quit: ((Game)Game).Exit(); break;
-            default: Log.Warning($"Main menu: {option} isn't implemented yet"); break;
+            default: Log.Warning($"Main menu option '{option}' not implemented; ignored"); break;
+
         }
     }
 
@@ -93,7 +95,7 @@ public class ScreenManager : SyncScript
         switch (option)
         {
             case SettingsMenuOption.Back: Pop(); break;
-            default: Log.Warning($"Settings menu: {option} isn't implemented yet"); break;
+            default: Log.Warning($"Settings menu option '{option}' not implemented; ignored"); break;
         }
     }
 
@@ -102,7 +104,7 @@ public class ScreenManager : SyncScript
         switch (option)
         {
             case DevMenuOption.Back: Pop(); break;
-            default: Log.Warning($"Dev menu: {option} isn't implemented yet"); break;
+            default: Log.Warning($"Dev menu option '{option}' not implemented; ignored"); break;
         }
     }
 
@@ -114,17 +116,12 @@ public class ScreenManager : SyncScript
             case PauseMenuOption.Settings: Push(_settingsMenu); break;
             case PauseMenuOption.MainMenu: ReturnToMainMenu(); break;
             case PauseMenuOption.Quit: ((Game)Game).Exit(); break;
-            default: Log.Warning($"Pause menu: {option} isn't implemented yet"); break;
+            default: Log.Warning($"Pause menu option '{option}' not implemented; ignored"); break;
         }
     }
 
     private void StartGame()
     {
-        if (SceneLoader == null || GameplayScene == null)
-        {
-            Log.Error("ScreenManager: Scene Loader or Gameplay Scene not assigned in the Property Grid");
-            return;
-        }
         ClearAll();
         _inGame = true;
         SceneLoader.Load(GameplayScene);
@@ -154,6 +151,7 @@ public class ScreenManager : SyncScript
     private void Replace(IScreen screen)
     {
         _stack.Clear();
+        Log.Info("Screens cleared");
         Push(screen);
     }
 
@@ -162,6 +160,7 @@ public class ScreenManager : SyncScript
     {
         // EXERCISE 3a: two lines. What must ALWAYS happen after the stack changes?
         _stack.Push(screen);
+        Log.Info($"Screen pushed: '{screen.Name}' (stack={_stack.Count})");
         Refresh();
     }
 
@@ -170,7 +169,8 @@ public class ScreenManager : SyncScript
     {
         if (_stack.Count == 0) return;
 
-        _stack.Pop();
+        var screen = _stack.Pop();
+        Log.Info($"Screen popped: '{screen.Name}' (stack={_stack.Count})");
 
         Refresh();
     }
@@ -179,6 +179,7 @@ public class ScreenManager : SyncScript
     private void ClearAll()
     {
         _stack.Clear();
+        Log.Info("Screens cleared");
         Refresh();
     }
 
@@ -206,12 +207,6 @@ public class ScreenManager : SyncScript
 
     private void ReturnToMainMenu()
     {
-        if (SceneLoader == null || MenuScene == null)
-        {
-            Log.Error("ScreenManager: Scene Loader or MenuScene Scene not assigned in the Property Grid");
-            return;
-        }
-
         _inGame = false;
         Replace(_mainMenu);
         SceneLoader.Load(MenuScene);

@@ -36,7 +36,7 @@ namespace DevelopersQuest.Characters
                 throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(Camera)} is not assigned. It must be set in code.");
             }
 
-            Log.Info($"{nameof(PlayerController)}: initialized successfully.");
+            Log.Info($"Started on '{Entity.Name}'");
         }
         public override void Update()
         {

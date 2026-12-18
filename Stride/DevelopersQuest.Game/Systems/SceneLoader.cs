@@ -11,17 +11,16 @@ namespace DevelopersQuest.Systems;
 /// </summary>
 public class SceneLoader : SyncScript
 {
-    // Assigned in Game Studio: the scene to load when the game starts (the Hall).
-    public UrlReference<Scene> InitialScene;
+    public UrlReference<Scene>? InitialScene;
 
-    private Scene _currentChild;
-    private UrlReference<Scene> _pendingScene;
+    private Scene? _currentChild;
+    private UrlReference<Scene>? _pendingScene;
 
     public override void Start()
     {
-        if (InitialScene == null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(UrlReference<Scene>)} is not assigned. Assign it in Game Studio.");
+        if (InitialScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(InitialScene)} is not assigned. Assign it in Game Studio.");
 
-        Log.Info($"{nameof(SceneLoader)}: initialized successfully.");
+        Log.Info($"Started on '{Entity.Name}'");
 
         Load(InitialScene);
     }
@@ -51,15 +50,17 @@ public class SceneLoader : SyncScript
         // Detach and unload the old child scene, if there is one.
         if (_currentChild != null)
         {
+            var oldName = _currentChild.Name;
             _currentChild.Parent = null;
             Content.Unload(_currentChild);
             _currentChild = null;
+            Log.Info($"Unloaded scene '{oldName}'");
         }
 
         // Load the new child and attach it under the root.
         _currentChild = Content.Load(next);
         root.Children.Add(_currentChild);
 
-        Log.Info($"{nameof(SceneLoader)}: loaded {_currentChild.Name}");
+        Log.Info($"Loaded scene '{next.Url}'");
     }
 }
