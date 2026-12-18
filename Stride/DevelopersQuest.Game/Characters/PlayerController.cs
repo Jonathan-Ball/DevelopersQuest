@@ -1,5 +1,5 @@
 ﻿using DevelopersQuest.Cameras;
-using DevelopersQuest.Core;
+using DevelopersQuest.Systems;
 using Stride.BepuPhysics;
 using Stride.Core;
 using Stride.Core.Mathematics;
@@ -13,8 +13,8 @@ namespace DevelopersQuest.Characters
     public class PlayerController : SyncScript
     {
         private Entity? _model;
-        private InputModeService? _inputMode;
-        private CharacterComponent? _character;
+        private InputModeService _inputModeService = null!;
+        private CharacterComponent _character = null!;
 
         [DataMemberIgnore]
         public PlayerCamera? Camera { get; set; }
@@ -25,7 +25,7 @@ namespace DevelopersQuest.Characters
         {
             base.Start();
 
-            _inputMode = Services.GetService<InputModeService>() ?? throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputMode)} is not assigned. InputModeService may not be registered correctly in the root scene");
+            _inputModeService = Services.GetService<InputModeService>() ?? throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputModeService)} is not assigned. InputModeService may not be registered correctly in the root scene");
 
             _character = Entity.Get<CharacterComponent>() ?? throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': no {nameof(CharacterComponent)} found on this entity.");
 
@@ -36,12 +36,13 @@ namespace DevelopersQuest.Characters
                 throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(Camera)} is not assigned. It must be set in code.");
             }
 
+            Log.Info($"{nameof(PlayerController)}: initialized successfully.");
         }
         public override void Update()
         {
             if (_character is null || _model is null || Camera is null) return;
 
-            if (_inputMode.Mode != InputMode.Gameplay)
+            if (_inputModeService.Mode != InputMode.Gameplay)
             {
                 _character.MoveVector = Vector2.Zero;
                 return;
@@ -65,6 +66,11 @@ namespace DevelopersQuest.Characters
                 direction.Normalize();
             }
             _character.MoveVector = new Vector2(direction.X, direction.Z);
+
+            if (Input.IsKeyPressed(Keys.Space))
+            {
+                _character.TryJump();
+            }
 
             var modelYaw = yaw + MathUtil.DegreesToRadians(ModelYawOffset);
             _model.Transform.Rotation = Quaternion.RotationY(modelYaw);

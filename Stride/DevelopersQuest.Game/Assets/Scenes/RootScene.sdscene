@@ -29,13 +29,13 @@ Hierarchy:
                         Id: b3278cb0-6283-42aa-8546-493acbe908c5
                         TitleFont: 6987a520-aca7-4e6c-9f18-12be1fb5a2e0:UI/Fonts/TitleFont
                         BodyFont: 08c884b5-953b-41da-8b93-066f1a0d90e7:UI/Fonts/BodyFont
-                        SceneLoader: ref!! 482a3767-fc3a-42e8-870a-fb9a0a7411e5
+                        SceneLoader: ref!! 22ad8bfe-472b-4ebf-8b0e-b8b4fa74a201
                         GameplayScene: d007bc1a-fed2-4e3f-a9d4-cde057c911cd:Scenes/MainScene
                         MenuScene: 53cfff0c-0362-44b0-9818-0f9e3762f56f:Scenes/MainMenuScene
                         InventoryKey: I
                         PauseKey: Pause
                         EscapeKey: Escape
-                        InputModeService: ref!! a67b97c1-37fa-423c-a7d5-85dfa129ddfa
+                        InputModeService: ref!! 65b5f128-71b1-400e-8053-333921c8aa25
         -   Entity:
                 Id: b3ffc1d6-a49f-4921-8de9-77284ffaea56
                 Name: GameManager
@@ -46,8 +46,8 @@ Hierarchy:
                         Rotation: {X: 0.0, Y: 0.0, Z: 0.0, W: 1.0}
                         Scale: {X: 1.0, Y: 1.0, Z: 1.0}
                         Children: {}
-                    06d5218453a904282cf09a242133a0ea: !DevelopersQuest.Core.SceneLoader,DevelopersQuest.Game
-                        Id: 482a3767-fc3a-42e8-870a-fb9a0a7411e5
+                    0d650811d42cc38f3f7a0f06f237305d: !DevelopersQuest.Systems.SceneLoader,DevelopersQuest.Game
+                        Id: 22ad8bfe-472b-4ebf-8b0e-b8b4fa74a201
                         InitialScene: 53cfff0c-0362-44b0-9818-0f9e3762f56f:Scenes/MainMenuScene
-                    a7d529362014fb24393f9e1c235c10b4: !DevelopersQuest.Core.InputModeService,DevelopersQuest.Game
-                        Id: a67b97c1-37fa-423c-a7d5-85dfa129ddfa
+                    b8f2f1f98c0b6f61bc318fc89664ade9: !DevelopersQuest.Systems.InputModeService,DevelopersQuest.Game
+                        Id: 65b5f128-71b1-400e-8053-333921c8aa25

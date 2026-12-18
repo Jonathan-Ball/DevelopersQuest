@@ -1,8 +1,9 @@
-﻿using System;
+﻿using DevelopersQuest.UI.Screens;
 using Stride.Engine;
 using Stride.Input;
+using System;
 
-namespace DevelopersQuest.Core;
+namespace DevelopersQuest.Systems;
 
 /// <summary>
 /// The single owner of input mode. Everything else asks this service
@@ -30,6 +31,8 @@ public class InputModeService : SyncScript
         //     B) Give SetMode a 'force' parameter: SetMode(InputMode.UI, force: true)
         //   Which is cleaner, and why? B release mouse only caters for InputMode.Gameplay and not InputMode.UI where as option be can be usefull for all cases
         SetMode(InputMode.UI, force: true);
+
+        Log.Info($"{nameof(InputModeService)}: initialized successfully.");
     }
 
     public override void Cancel()

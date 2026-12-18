@@ -1,7 +1,6 @@
 ﻿using Stride.UI;
-using System.Threading;
 
-namespace DevelopersQuest.UI;
+namespace DevelopersQuest.UI.Screens;
 
 public interface IScreen
 {

@@ -1,4 +1,6 @@
-﻿namespace DevelopersQuest.UI;
+﻿using DevelopersQuest.UI.Kit;
+
+namespace DevelopersQuest.UI.Screens;
 
 public enum MainMenuOption { StartGame, LoadGame, Characters, Settings, Dev, Quit }
 public enum SettingsMenuOption { Back }

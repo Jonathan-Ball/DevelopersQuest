@@ -1,5 +1,6 @@
 ﻿using DevelopersQuest.Cameras;
 using DevelopersQuest.Core.Characters;
+using DevelopersQuest.UI.Screens;
 using Stride.Core;
 using Stride.Core.Mathematics;
 using Stride.Engine;
@@ -22,6 +23,8 @@ namespace DevelopersQuest.Characters
             }
 
             Entity.Name = Character.Name;
+
+            Log.Info($"{nameof(CharacterHost)}: initialized successfully.");
         }
         public override void Update()
         {

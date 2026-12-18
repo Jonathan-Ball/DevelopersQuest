@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using DevelopersQuest.UI.Kit;
 using Stride.UI;
 
-namespace DevelopersQuest.UI;
+namespace DevelopersQuest.UI.Screens;
 
 public sealed record MenuEntry<TOption>(string Label, TOption Option) where TOption : struct, Enum;
 
@@ -13,9 +13,9 @@ public sealed class MenuScreen<TOption> : IScreen where TOption : struct, Enum
     public bool PausesGame { get; }
     public bool DimsBackground { get; }
 
-    public event Action<TOption> OptionSelected;
+    public event Action<TOption>? OptionSelected;
 
-    public MenuScreen(UiKit ui, string title, IEnumerable<MenuEntry<TOption>> entries, bool pausesGame = false, bool dimsBackground = true)
+    public MenuScreen(UiKit ui, string title, IEnumerable<MenuEntry<TOption>> entries, bool pausesGame = false, bool dimsBackground = false)
     {
         PausesGame = pausesGame;
         DimsBackground = dimsBackground;

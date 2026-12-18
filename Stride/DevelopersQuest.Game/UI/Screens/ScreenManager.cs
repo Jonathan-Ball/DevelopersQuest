@@ -1,4 +1,6 @@
-﻿using DevelopersQuest.Core;
+﻿using DevelopersQuest.Cameras;
+using DevelopersQuest.Systems;
+using DevelopersQuest.UI.Kit;
 using Stride.Core.Serialization;
 using Stride.Engine;
 using Stride.Graphics;
@@ -8,7 +10,6 @@ using Stride.UI.Panels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Stride.Shaders.Spirv.Specification;
 
 namespace DevelopersQuest.UI.Screens;
 
@@ -43,6 +44,8 @@ public class ScreenManager : SyncScript
         if (TitleFont is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(TitleFont)} is not assigned. Assign it in Game Studio.");
         if (BodyFont is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(BodyFont)} is not assigned. Assign it in Game Studio.");
         if (InputModeService is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(InputModeService)} is not assigned. Assign it in Game Studio.");
+        if (GameplayScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(GameplayScene)} is not assigned. Assign it in Game Studio.");
+        if (MenuScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(MenuScene)} is not assigned. Assign it in Game Studio.");
 
         var ui = new UiKit(new UiFonts(TitleFont, BodyFont));
         _dim = ui.Dim();
@@ -64,6 +67,8 @@ public class ScreenManager : SyncScript
         _inventory.CloseRequested += OnInventoryCloseRequested;
 
         Push(_mainMenu);
+
+        Log.Info($"{nameof(ScreenManager)}: initialized successfully.");
     }
 
     private void OnInventoryCloseRequested()
@@ -164,10 +169,9 @@ public class ScreenManager : SyncScript
     private void Pop()
     {
         if (_stack.Count == 0) return;
-        // EXERCISE 3b: like Push, but think about the empty case first.
-        //   What should happen if Pop() is called when nothing is open?
-        //   Options: A) do nothing  B) log a warning  C) throw
+
         _stack.Pop();
+
         Refresh();
     }
 

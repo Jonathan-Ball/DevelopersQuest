@@ -2,7 +2,7 @@
 using Stride.UI;
 using System;
 
-namespace DevelopersQuest.UI;
+namespace DevelopersQuest.UI.Screens;
 
 public sealed class InventoryScreen : IScreen
 {
@@ -22,7 +22,5 @@ public sealed class InventoryScreen : IScreen
         content.Children.Add(ui.MenuButton("Back", () => CloseRequested?.Invoke()));
 
         Root = ui.Panel(UiTheme.InventoryPanelWidth, UiTheme.InventoryPanelHeight, content, UiTheme.Parchment, UiTheme.PanelBorder);
-
-        ui.Dim();
     }
 }

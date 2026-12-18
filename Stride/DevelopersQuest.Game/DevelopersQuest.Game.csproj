@@ -20,7 +20,7 @@
     <ProjectReference Include="..\..\DevelopersQuest.Infrastructure\DevelopersQuest.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Debug\" />
+    <Folder Include="DevTools\" />
     <Folder Include="World\" />
   </ItemGroup>
 </Project>

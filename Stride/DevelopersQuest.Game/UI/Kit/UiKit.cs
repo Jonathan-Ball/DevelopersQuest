@@ -6,7 +6,7 @@ using Stride.UI.Controls;
 using Stride.UI.Panels;
 using System;
 
-namespace DevelopersQuest.UI;
+namespace DevelopersQuest.UI.Kit;
 
 /// <summary>
 /// Builds the game's standard UI pieces. One instance is created by the ScreenManager
@@ -106,7 +106,6 @@ public sealed class UiKit
         return button;
     }
 
-    /// <summary>Full-screen darkening layer placed behind overlays.</summary>
     /// <summary>Full-screen darkening layer placed behind overlays.</summary>
     public Border Dim() => new Border
     {

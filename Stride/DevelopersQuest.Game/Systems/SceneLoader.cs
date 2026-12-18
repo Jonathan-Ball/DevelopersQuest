@@ -1,7 +1,8 @@
 ﻿using Stride.Core.Serialization;
 using Stride.Engine;
+using System;
 
-namespace DevelopersQuest.Core;
+namespace DevelopersQuest.Systems;
 
 /// <summary>
 /// Lives on the GameManager entity in the persistent Root scene.
@@ -18,11 +19,9 @@ public class SceneLoader : SyncScript
 
     public override void Start()
     {
-        if (InitialScene == null)
-        {
-            Log.Error("SceneLoader: no Initial Scene assigned in the Property Grid");
-            return;
-        }
+        if (InitialScene == null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(UrlReference<Scene>)} is not assigned. Assign it in Game Studio.");
+
+        Log.Info($"{nameof(SceneLoader)}: initialized successfully.");
 
         Load(InitialScene);
     }
@@ -61,6 +60,6 @@ public class SceneLoader : SyncScript
         _currentChild = Content.Load(next);
         root.Children.Add(_currentChild);
 
-        Log.Info($"SceneLoader: loaded {_currentChild.Name}");
+        Log.Info($"{nameof(SceneLoader)}: loaded {_currentChild.Name}");
     }
 }

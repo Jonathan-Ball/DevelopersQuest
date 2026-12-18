@@ -9,7 +9,7 @@ namespace DevelopersQuest.Core.Items.Uniques
         private static readonly Dictionary<UniqueItemType, UniqueItemDefinition> Definitions = BuildAndValidate(
         [
             new(UniqueItemType.Godbrand, ItemType.SteelSword,
-            "Godhand", "Yeah enough said...",
+            "Godbrand", "Yeah enough said...",
             Rarity.Legendary, Value: 10000,
             WeaponStats: new(MinDamage: 950, MaxDamage: 1050, Handedness: WeaponHandedness.TwoHanded),
             BonusCombatStatModifiers: [new(CombatStatTargetType.MaxHealth, 1000, ModifierType.Flat)],

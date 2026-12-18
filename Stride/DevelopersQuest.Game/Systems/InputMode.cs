@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Core;
+﻿namespace DevelopersQuest.Systems;
 
 public enum InputMode
 {

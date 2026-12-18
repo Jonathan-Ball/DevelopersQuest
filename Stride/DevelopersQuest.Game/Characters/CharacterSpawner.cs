@@ -1,4 +1,5 @@
 ﻿using DevelopersQuest.Core.Characters;
+using DevelopersQuest.UI.Screens;
 using Stride.BepuPhysics;
 using Stride.BepuPhysics.Definitions.Colliders;
 using Stride.Core.Mathematics;
@@ -32,6 +33,8 @@ namespace DevelopersQuest.Characters
             {
                 throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(CharacterModel)} is not assigned. Assign it in Game Studio.");
             }
+
+            Log.Info($"{nameof(CharacterSpawner)}: initialized successfully.");
         }
 
         public Entity Spawn(Character character, Vector3 position = new Vector3())

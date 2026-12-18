@@ -1,8 +1,7 @@
-﻿using DevelopersQuest.Core;
+﻿using DevelopersQuest.Systems;
 using Stride.Core;
 using Stride.Core.Mathematics;
 using Stride.Engine;
-using Stride.Input;
 using System;
 
 namespace DevelopersQuest.Cameras
@@ -11,7 +10,7 @@ namespace DevelopersQuest.Cameras
     {
         [DataMemberIgnore]
         public Entity? Target { get; set; }
-        private InputModeService _inputMode;
+        private InputModeService _inputModeService;
 
         public float Yaw { get; set; } = 180;
         public float Pitch { get; set; } = -20;
@@ -28,24 +27,17 @@ namespace DevelopersQuest.Cameras
         {
             base.Start();
 
-            _inputMode = Services.GetService<InputModeService>();
-            if (_inputMode is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputMode)} is not assigned. InputModeService may not be registered correctly in the root scene");
+            _inputModeService = Services.GetService<InputModeService>();
+            if (_inputModeService is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(_inputModeService)} is not assigned. InputModeService may not be registered correctly in the root scene");
 
-            // EXERCISE 6: Look up the InputModeService from Services.
-            //   Hint: Services.GetService<T>() returns null if it isn't registered.
-            //   Question: when could it be null? (Try running the gameplay scene on its own
-            //   from Game Studio, without the Root scene.)
-            //   Options for handling null:
-            //     A) Log an error and let the camera do nothing
-            //     B) Treat "no service" as Gameplay mode, so the scene still works standalone
-            //   Which one would you rather have while testing? A but i thought we should throw cos this is kinda critical to the game working properly
+            Log.Info($"{nameof(PlayerCamera)}: initialized successfully.");
         }
 
         public override void Update()
         {
             if (Target is null) return;
 
-            var acceptMouseInput = _inputMode.Mode == InputMode.Gameplay;
+            var acceptMouseInput = _inputModeService.Mode == InputMode.Gameplay;
 
             if (acceptMouseInput)
             {
