@@ -1,10 +1,9 @@
 ﻿using DevelopersQuest.Core.Extensions;
-using DevelopersQuest.Core.Items;
 using DevelopersQuest.Core.Items.Consumables;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 
-namespace DevelopersQuest.Core.Characters
+namespace DevelopersQuest.Core.Items
 {
     /// <summary>Turns Core item data into display text. Shared by every screen that shows items.</summary>
     public static class ItemText
@@ -53,6 +52,11 @@ namespace DevelopersQuest.Core.Characters
         {
             EquipmentSlot.MainHand => "Main Hand",
             EquipmentSlot.OffHand => "Off Hand",
+            EquipmentSlot.Hands => "Accessory 1",
+            EquipmentSlot.Head => "Accessory 2",
+            EquipmentSlot.Chest => "Accessory 2",
+            EquipmentSlot.Legs => "Legs",
+            EquipmentSlot.Feet => "Feet",
             EquipmentSlot.Accessory1 => "Accessory 1",
             EquipmentSlot.Accessory2 => "Accessory 2",
             _ => slot.ToString()

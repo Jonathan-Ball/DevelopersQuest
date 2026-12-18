@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Core.Characters
+﻿namespace DevelopersQuest.Core.Items
 {
     public enum WeaponHandedness
     {

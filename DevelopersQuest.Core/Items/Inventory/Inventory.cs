@@ -1,6 +1,4 @@
-﻿using DevelopersQuest.Core.Items;
-
-namespace DevelopersQuest.Core.Characters
+﻿namespace DevelopersQuest.Core.Items.Inventory
 {
     public class Inventory
     {

@@ -3,5 +3,5 @@ Id: 08c884b5-953b-41da-8b93-066f1a0d90e7
 SerializedVersion: {Stride: 2.1.0.0}
 Tags: []
 FontSource: !FileFontProvider
-    Source: !file C:/Users/Jono/Downloads/Cinzel,IM_Fell_English/IM_Fell_English/IMFellEnglish-Regular.ttf
+    Source: !file ../../../Resources/Fonts/IMFellEnglish-Regular.ttf
 FontType: !RuntimeRasterizedSpriteFontType {}

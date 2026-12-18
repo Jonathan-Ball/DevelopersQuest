@@ -1,6 +1,4 @@
-﻿using DevelopersQuest.Core.Items.Equipment;
-
-namespace DevelopersQuest.Core.Characters
+﻿namespace DevelopersQuest.Core.Items.Equipment
 {
     public class Equipment
     {

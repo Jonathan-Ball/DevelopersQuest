@@ -1,4 +1,4 @@
-﻿namespace DevelopersQuest.Core.Items
+﻿namespace DevelopersQuest.Core.Items.Inventory
 {
     public class InventoryItem 
     {

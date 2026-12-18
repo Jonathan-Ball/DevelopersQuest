@@ -1,5 +1,4 @@
-﻿using DevelopersQuest.Core.Characters;
-using DevelopersQuest.Core.Items;
+﻿using DevelopersQuest.Core.Items;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Items.Uniques;
 using DevelopersQuest.Core.Stats;
@@ -96,9 +95,9 @@ public class UniqueItemCatalogTests
     }
 
     [Fact]
-    public void Godhand_IsTwoHanded()
+    public void Godbrand_IsTwoHanded()
     {
-        var godhand = (Weapon)UniqueItemCatalog.Create(UniqueItemType.Godhand);
+        var godhand = (Weapon)UniqueItemCatalog.Create(UniqueItemType.Godbrand);
 
         Assert.Equal(WeaponHandedness.TwoHanded, godhand.Stats.Handedness);
     }

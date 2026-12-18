@@ -106,6 +106,75 @@ public sealed class UiKit
         return button;
     }
 
+    /// <summary>Lays children out left to right, centred.</summary>
+    public StackPanel HorizontalStack() => new StackPanel
+    {
+        Orientation = Orientation.Horizontal,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Top,
+    };
+
+    /// <summary>A fixed-width vertical column, with half the column gap on each side.</summary>
+    public StackPanel Column(float width)
+    {
+        var half = UiTheme.InventoryColumnGap / 2;
+        return new StackPanel
+        {
+            Orientation = Orientation.Vertical,
+            Width = width,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(half, 0, half, 0),
+        };
+    }
+
+    /// <summary>A clickable, left-aligned row for lists (inventory items, save slots...).</summary>
+    public Button ListRow(string text, Action onClick)
+    {
+        var label = new TextBlock
+        {
+            Text = text,
+            Font = _fonts.Body,
+            TextSize = UiTheme.LabelSize,
+            TextColor = UiTheme.Ink,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(10, 0, 10, 0),
+        };
+
+        var button = new Button
+        {
+            Content = label,
+            Height = UiTheme.ListRowHeight,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            BackgroundColor = Color.Transparent,
+        };
+
+        // Same hover rule as MenuButton. If a third control needs it, pull it into one helper.
+        button.MouseOverStateChanged += (sender, args) =>
+            label.TextColor = button.MouseOverState != MouseOverState.MouseOverNone
+                ? UiTheme.InkHover
+                : UiTheme.Ink;
+
+        button.Click += (sender, args) => onClick();
+
+
+
+        // CHALLENGE 3: the selected row should look selected.
+        // Hint: give this method a `bool selected` parameter and use it for BackgroundColor.
+
+        return button;
+    }
+
+    /// <summary>Scrolls its content vertically inside a fixed height.</summary>
+    public ScrollViewer VerticalScroll(UIElement content, float height) => new ScrollViewer
+    {
+        Content = content,
+        ScrollMode = ScrollingMode.Vertical,
+        Height = height,
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
+
     /// <summary>Full-screen darkening layer placed behind overlays.</summary>
     public Border Dim() => new Border
     {

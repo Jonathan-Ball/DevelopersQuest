@@ -1,4 +1,5 @@
 ﻿using DevelopersQuest.Core.Characters;
+using DevelopersQuest.Core.Items.Equipment;
 using static DevelopersQuest.Tests.Items.TestItems;
 
 namespace DevelopersQuest.Tests.Items;

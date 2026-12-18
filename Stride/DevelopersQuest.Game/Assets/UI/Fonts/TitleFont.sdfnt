@@ -3,5 +3,5 @@ Id: 6987a520-aca7-4e6c-9f18-12be1fb5a2e0
 SerializedVersion: {Stride: 2.1.0.0}
 Tags: []
 FontSource: !FileFontProvider
-    Source: !file C:/Users/Jono/Downloads/Cinzel,IM_Fell_English/Cinzel/Cinzel-VariableFont_wght.ttf
+    Source: !file ../../../Resources/Fonts/Cinzel-VariableFont_wght.ttf
 FontType: !RuntimeRasterizedSpriteFontType {}

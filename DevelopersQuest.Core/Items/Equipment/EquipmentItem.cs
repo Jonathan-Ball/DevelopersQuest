@@ -1,5 +1,4 @@
-﻿using DevelopersQuest.Core.Characters;
-using DevelopersQuest.Core.Stats;
+﻿using DevelopersQuest.Core.Stats;
 
 namespace DevelopersQuest.Core.Items.Equipment
 {

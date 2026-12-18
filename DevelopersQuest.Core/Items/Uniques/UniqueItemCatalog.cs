@@ -33,26 +33,26 @@ namespace DevelopersQuest.Core.Items.Uniques
         /// <summary>Builds the base item from ItemCatalog, then applies the unique's overrides on top.</summary>
         public static Item Create(UniqueItemType type)
         {
-            UniqueItemDefinition d = Get(type);
-            Item item = ItemCatalog.Create(d.BaseType);
+            UniqueItemDefinition unique = Get(type);
+            Item item = ItemCatalog.Create(unique.BaseType);
 
-            item.UniqueType = d.Type;
-            item.Name = d.Name;
-            item.Description = d.Description;
-            item.Rarity = d.Rarity;
-            item.Value = d.Value ?? item.Value;
-            item.Weight = d.Weight ?? item.Weight;
+            item.UniqueType = unique.Type;
+            item.Name = unique.Name;
+            item.Description = unique.Description;
+            item.Rarity = unique.Rarity;
+            item.Value = unique.Value ?? item.Value;
+            item.Weight = unique.Weight ?? item.Weight;
             item.MaxStackSize = 1;   // uniques never stack
 
             // Base stats: replace the whole record if the unique gives one.
-            if (item is Weapon weapon && d.WeaponStats is not null) weapon.Stats = d.WeaponStats;
-            if (item is Armor armor && d.ArmorStats is not null) armor.Stats = d.ArmorStats;
+            if (item is Weapon weapon && unique.WeaponStats is not null) weapon.Stats = unique.WeaponStats;
+            if (item is Armor armor && unique.ArmorStats is not null) armor.Stats = unique.ArmorStats;
 
             // Bonuses: added to whatever the base already has.
             if (item is EquipmentItem equipment)
             {
-                equipment.BonusCombatStatModifiers.AddRange(d.BonusCombatStatModifiers ?? []);
-                equipment.BonusAttributeModifiers.AddRange(d.BonusAttributeModifiers ?? []);
+                equipment.BonusCombatStatModifiers.AddRange(unique.BonusCombatStatModifiers ?? []);
+                equipment.BonusAttributeModifiers.AddRange(unique.BonusAttributeModifiers ?? []);
             }
 
             return item;

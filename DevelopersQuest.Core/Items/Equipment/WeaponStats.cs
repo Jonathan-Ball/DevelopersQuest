@@ -1,6 +1,4 @@
-﻿using DevelopersQuest.Core.Characters;
-
-namespace DevelopersQuest.Core.Items.Equipment
+﻿namespace DevelopersQuest.Core.Items.Equipment
 {
     /// <summary>
     /// What makes a weapon a weapon. Immutable: a unique changes it with a `with` expression,

@@ -1,4 +1,5 @@
 ﻿using DevelopersQuest.Cameras;
+using DevelopersQuest.Core.Engines;
 using DevelopersQuest.Systems;
 using DevelopersQuest.UI.Kit;
 using Stride.Core.Serialization;
@@ -30,6 +31,11 @@ public class ScreenManager : SyncScript
     private readonly Stack<IScreen> _stack = new();
     private bool _inGame;
 
+    // Stateless, so one is enough. This is ScreenManager's first GAME dependency:
+    // fine for now, but it's the signal from the review. More of these = time for step 2/3.
+    private readonly CombatEngine _combatEngine = new();
+
+    private UiKit _ui = null!;
     private Grid _root = null!;
     private UIElement _dim = null!;
     private UIComponent _uiComponent = null!;
@@ -37,7 +43,6 @@ public class ScreenManager : SyncScript
     private MenuScreen<SettingsMenuOption> _settingsMenu = null!;
     private MenuScreen<PauseMenuOption> _pauseMenu = null!;
     private MenuScreen<DevMenuOption> _devMenu = null!;
-    private InventoryScreen _inventory = null!;
 
     public override void Start()
     {
@@ -48,33 +53,45 @@ public class ScreenManager : SyncScript
         if (GameplayScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(GameplayScene)} is not assigned. Assign it in Game Studio.");
         if (MenuScene is null) throw new InvalidOperationException($"{GetType().Name} on '{Entity.Name}': {nameof(MenuScene)} is not assigned. Assign it in Game Studio.");
 
-        var ui = new UiKit(new UiFonts(TitleFont, BodyFont));
-        _dim = ui.Dim();
+        _ui = new UiKit(new UiFonts(TitleFont, BodyFont));
+        _dim = _ui.Dim();
 
         _root = new Grid();
         _uiComponent = Entity.Get<UIComponent>();
         _uiComponent.Page = new UIPage { RootElement = _root };
 
-        _mainMenu = MenuDefinitions.MainMenu(ui);
-        _settingsMenu = MenuDefinitions.SettingsMenu(ui);
-        _pauseMenu = MenuDefinitions.PauseMenu(ui);
-        _devMenu = MenuDefinitions.DevMenu(ui);
-        _inventory = new InventoryScreen(ui);
+        _mainMenu = MenuDefinitions.MainMenu(_ui);
+        _settingsMenu = MenuDefinitions.SettingsMenu(_ui);
+        _pauseMenu = MenuDefinitions.PauseMenu(_ui);
+        _devMenu = MenuDefinitions.DevMenu(_ui);
 
         _mainMenu.OptionSelected += OnMainMenuOptionSelected;
         _settingsMenu.OptionSelected += OnSettingsMenuOptionSelected;
         _devMenu.OptionSelected += OnDevMenuOptionSelected;
         _pauseMenu.OptionSelected += OnPauseMenuOptionSelected;
-        _inventory.CloseRequested += OnInventoryCloseRequested;
 
         Push(_mainMenu);
 
         Log.Info($"Started on '{Entity.Name}'");
     }
 
-    private void OnInventoryCloseRequested()
+    /// <summary>Builds a fresh inventory for whoever is being played right now.</summary>
+    private void OpenInventory()
     {
-        Pop();
+        var player = Services.GetService<GameSession>()?.Player;
+        if (player is null)
+        {
+            Log.Warning("Inventory: no current player (is GameBootstrap on the GameManager entity?)");
+            return;
+        }
+
+        var screen = new InventoryScreen(_ui, player, _combatEngine);
+
+        // No unsubscribe needed: the screen points at us, not the other way round,
+        // so once it's popped nothing holds it and it's garbage collected.
+        screen.CloseRequested += Pop;
+
+        Push(screen);
     }
 
     private void OnMainMenuOptionSelected(MainMenuOption option)
@@ -103,6 +120,7 @@ public class ScreenManager : SyncScript
     {
         switch (option)
         {
+            case DevMenuOption.InventoryTest: OpenInventory(); break;
             case DevMenuOption.Back: Pop(); break;
             default: Log.Warning($"Dev menu option '{option}' not implemented; ignored"); break;
         }
@@ -142,8 +160,8 @@ public class ScreenManager : SyncScript
         }
         else if (inventoryPressed)
         {
-            if (_stack.TryPeek(out var top) && ReferenceEquals(top, _inventory)) Pop();
-            else if (_stack.Count == 0) Push(_inventory);
+            if (_stack.TryPeek(out var top) && top is InventoryScreen) Pop();
+            else if (_stack.Count == 0) OpenInventory();
         }
     }
 

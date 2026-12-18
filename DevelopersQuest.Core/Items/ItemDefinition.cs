@@ -1,5 +1,4 @@
-﻿using DevelopersQuest.Core.Characters;
-using DevelopersQuest.Core.Items.Consumables;
+﻿using DevelopersQuest.Core.Items.Consumables;
 using DevelopersQuest.Core.Items.Equipment;
 using DevelopersQuest.Core.Stats;
 

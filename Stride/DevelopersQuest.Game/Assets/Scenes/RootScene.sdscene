@@ -51,3 +51,5 @@ Hierarchy:
                         InitialScene: 53cfff0c-0362-44b0-9818-0f9e3762f56f:Scenes/MainMenuScene
                     b8f2f1f98c0b6f61bc318fc89664ade9: !DevelopersQuest.Systems.InputModeService,DevelopersQuest.Game
                         Id: 65b5f128-71b1-400e-8053-333921c8aa25
+                    1065b60f8a806855be224dda8e75fb03: !DevelopersQuest.Systems.GameBootstrap,DevelopersQuest.Game
+                        Id: 8a399252-4a5f-49e6-ae00-fc663ae4fb10

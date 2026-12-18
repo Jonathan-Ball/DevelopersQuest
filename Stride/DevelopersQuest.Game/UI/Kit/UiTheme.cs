@@ -35,4 +35,10 @@ public static class UiTheme
     // Inventory
     public const float InventoryPanelWidth = 1600f;
     public const float InventoryPanelHeight = 950f;
+    public const float InventoryListWidth = 520f;
+    public const float InventoryDetailsWidth = 520f;
+    public const float InventoryStatsWidth = 380f;
+    public const float InventoryColumnGap = 30f;
+    public const float ListRowHeight = 44f;
+    public const float InventoryListHeight = 500f;
 }

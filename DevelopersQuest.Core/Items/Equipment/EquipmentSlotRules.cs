@@ -1,6 +1,6 @@
-﻿using DevelopersQuest.Core.Items.Equipment;
+﻿using DevelopersQuest.Core.Items;
 
-namespace DevelopersQuest.Core.Characters
+namespace DevelopersQuest.Core.Items.Equipment
 {
     public static class EquipmentSlotRules
     {
